@@ -149,7 +149,7 @@ export default async function SingleBlog({ params }) {
                       src={post.image}
                       alt={post.title || "Blog cover"}
                       fill
-                      className="object-cover"
+                      className="object-contain"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1100px"
                       priority={true}
                       quality={90}
