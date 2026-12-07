@@ -1,6 +1,6 @@
-import { Albert_Sans, Fraunces } from "next/font/google";
 import BlackNavBar from "@/components/blackNavbar";
 import Testimonials from "@/components/Testimonials.client";
+import SecondBanners from "@/components/secondBanners";
 import BrandLogos from "@/components/BrandLogos";
 import MinimalProductGrid from "@/components/MinimalProductGrid";
 import ShopByCategory from "@/components/ShopByCategory";
@@ -10,22 +10,7 @@ import LaptopSlider from "@/components/LaptopSlider.client";
 import BlogSlider from "@/components/blogsSlider";
 import Footer from "@/components/Footer.server";
 import { CampaignHero, CampaignAlternate } from "@/components/home/Campaign";
-
-// Homepage body face. Exposed as --font-albert; Tailwind's font-albert reads it.
-const albert = Albert_Sans({
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["300", "400", "600"],
-  variable: "--font-albert",
-});
-
-// Heading face: a variable serif, so optical size follows the font size. Tailwind's font-heading reads it.
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  display: "swap",
-  axes: ["opsz"],
-  variable: "--font-fraunces",
-});
+import { albert, fraunces } from "@/components/home/fonts";
 
 // ISR - Revalidate every 1 hour
 export const revalidate = 3600;
@@ -50,21 +35,25 @@ export default function Page() {
         className={`${albert.variable} ${fraunces.variable} bg-dt-paper text-dt-ink font-albert text-dt-md leading-[1.55] antialiased [font-synthesis:none] caret-dt-ink selection:bg-dt-paper3 selection:text-dt-ink`}
       >
         {/* 1. The campaign, as supplied */}
-{/* <CampaignAlternate /> */}
 <CampaignHero />
 <ShopByCategory />
 <MinimalProductGrid />
         {/* 2. Discovery: the category index */}
+<CampaignAlternate />
         {/* 3. Latest arrivals: one lead product beside a ledger */}
         <ProductShowcase />
         {/* 4. Featured: the laptop promotions, then the top-selling plates */}
         <LaptopSlider />
         {/* 5. Deals and promotions: the night band */}
+<BrandLogos />
         <DealsOfDay />
         {/* 6. The alternate campaign, placed, never rotated */}
         {/* 7. Trending rail */}
         {/* 8. Brand collections */}
-        <BrandLogos />
+        {/* The two deal banners, on their own above the testimonials */}
+        <section aria-label="Current offers" className="w-full max-w-[1536px] mx-auto px-12 pt-20 max-[960px]:px-6 max-[960px]:pt-14 max-[640px]:px-4 max-[640px]:pt-10">
+          <SecondBanners />
+        </section>
         {/* 9. Trust and service */}
         <Testimonials />
         {/* 10. The journal */}

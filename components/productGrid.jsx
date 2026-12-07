@@ -1,212 +1,152 @@
 "use client"
 
 import Image from "next/image"
-import Link from "next/link"
-import { Star, ShoppingCart, SearchX, RotateCcw, Store, Home } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { useDispatch, useSelector } from "react-redux"
-import { useState, memo } from "react"
-import { addToCart, sendCartToServer } from "@/redux/cartSlice"
+import { memo } from "react"
+import { SearchX, RotateCcw, Star } from "lucide-react"
 import CartSidebar from "@/components/cartSidebar"
-import { getLocalCart, setLocalCart } from "@/utils/localCart"
+import ProductName from "@/components/home/ProductName"
+import AddToCart from "@/components/home/AddToCart"
+import useAddToCart from "@/components/home/useAddToCart"
 import { useNavigationProgress } from "@/hooks/useNavigationProgress"
 import { getCDNImageUrl } from "@/utils/imageUtils"
+import { fontVars } from "@/components/home/fonts"
+import { cx, stage, cardHoverStage, cardActions, nameText, btnDark, skel } from "@/components/home/tw"
 
-function ProductGrid({ products, isLoading = false, gridCols = 5, onResetFilters }) {
-  const [isCartOpen, setIsCartOpen] = useState(false)
-  const dispatch = useDispatch()
-  const isLoggedIn = useSelector((state) => state.access.isAuthenticated)
-  const router = useNavigationProgress()
+const formatRs = (n) => Number(n || 0).toLocaleString()
 
-  // Skeleton loader component
-  const SkeletonCard = () => (
-    <div className="flex flex-col bg-white border border-border/5 rounded-xl overflow-hidden animate-pulse h-full shadow-sm">
-      <div className="relative h-40 sm:h-56 bg-slate-200" />
-      <div className="p-1 sm:p-2 flex flex-col flex-grow space-y-3">
-        <div className="h-4 bg-slate-200 rounded w-3/4" />
-        <div className="h-4 bg-slate-200 rounded w-1/2" />
-        <div className="mt-auto h-10 bg-slate-200 rounded" />
+// A product card: the name is the card's link (it stretches over the whole card), the button adds to the cart.
+const cardCls = cx(
+  "group relative flex flex-col h-full p-3 rounded-[20px] bg-dt-white ring-1 ring-[oklch(17.5%_0.01_255/0.06)]",
+  "transition-[box-shadow,transform] duration-200 ease-dt hover:-translate-y-0.5 hover:shadow-dt-nav motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+)
+
+function SkeletonCard() {
+  return (
+    <div className={cx(cardCls, "hover:translate-y-0 hover:shadow-none")} aria-hidden="true">
+      <div className={cx(stage, "aspect-square !rounded-2xl animate-pulse")} />
+      <div className="flex flex-col gap-2 px-1 pt-4">
+        <div className={cx(skel, "h-4 w-4/5 animate-pulse")} />
+        <div className={cx(skel, "h-4 w-2/5 animate-pulse")} />
+        <div className={cx(skel, "h-11 mt-3 !rounded-full animate-pulse")} />
       </div>
     </div>
   )
+}
 
-  const handleEmi = (e, product_id) => {
-    e.stopPropagation()
-    e.preventDefault()
-    router.push(`/product/emi/${product_id}`)
-  }
+function ProductGrid({ products, isLoading = false, gridCols = 5, onResetFilters }) {
+  const router = useNavigationProgress()
+  const { add, cartOpen, setCartOpen } = useAddToCart()
 
-  const handleAddToCart = (e, product) => {
-    e.stopPropagation()
-    e.preventDefault()
-    
-    // Prevent adding out of stock items
-    if (!product.in_stock) {
-      return;
-    }
-    
-    setIsCartOpen(true)
-
-    const cartItem = {
-      product_id: product.product_id,
-      price: product.price,
-      image: getCDNImageUrl(product.images[0]?.image),
-      name: product.name,
-      quantity: 1,
-    }
-
-    // Update Redux cart state
-    dispatch(addToCart(cartItem))
-
-    if (isLoggedIn) {
-      // If user is logged in, send the item to the server
-      dispatch(sendCartToServer(cartItem))
-    } else {
-      // Otherwise, update the local cart in localStorage
-      const localCart = getLocalCart()
-      const existingIndex = localCart.findIndex((item) => item.product_id === product.product_id)
-      if (existingIndex !== -1) {
-        // Increase quantity if already exists
-        localCart[existingIndex].quantity += 1
-      } else {
-        localCart.push(cartItem)
-      }
-      setLocalCart(localCart)
-    }
-  }
-
-  // Determine the grid columns class based on gridCols prop
-  const gridColumnsClass = gridCols === 4
-    ? "grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
-    : "grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
+  const cols =
+    gridCols === 4
+      ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4"
+      : "grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
 
   return (
     <>
-      <CartSidebar isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
-      <div className={`grid ${gridColumnsClass} gap-2 sm:gap-3 md:gap-4`}>
-        {isLoading ? (
-          // Show skeleton loaders while loading
-          Array.from({ length: 10 }).map((_, i) => (
-            <SkeletonCard key={`skeleton-${i}`} />
-          ))
-        ) : (
-          // Show products when loaded
-          products?.map((product) => (
-          <Link
-            key={product.product_id}
-            href={`/product/${product.product_id}`}
-            prefetch
-            onMouseEnter={() => router.prefetch(`/product/${product.product_id}`)}
-            onFocus={() => router.prefetch(`/product/${product.product_id}`)}
-            className="flex flex-col bg-white border border-border/5 rounded-xl overflow-hidden hover:shadow-xl hover:border-gray-200 text-foreground relative group h-full shadow-sm cursor-pointer transition-shadow duration-300"
-          >
-            {/* Deal Badge - Top Left */}
-            {product.deal && (
-              <div className="absolute top-48 left-2 z-20 pointer-events-none">
-                <span className="inline-block text-white font-bold px-3 text-xs rounded-full bg-red-600 shadow-lg">
-                  Sale
-                </span>
-              </div>
-            )}
-
-            {/* Image Container */}
-            <div className="relative h-40 sm:h-56 overflow-hidden bg-gray-50">
-              <Image
-                src={getCDNImageUrl(product.images[0]?.image) || "/placeholder.svg"}
-                alt={product.name}
-                fill
-                style={{ objectFit: "contain" }}
-                className="group-hover:opacity-90 md:py-4 transition-opacity duration-200 p-2 sm:p-0"
-                sizes="(max-width: 640px) 100px, (max-width: 1024px) 150px, 200px"
-                priority={false}
-                loading="lazy"
-                // width={500}
-                // height={500}
-                // style={{ height: '220px', width: 'auto' }}
-                quality={80}
-              />
-            </div>
-
-            {/* Content Container */}
-            <div className="p-2 sm:p-2 md:p-3 flex flex-col flex-grow">
-              {/* Product Title */}
-              <h3 className="text-xs sm:text-sm font-semibold text-foreground line-clamp-2 mb-2 sm:mb-3 leading-snug">
-                {product.name}
-              </h3>
-
-              {/* Rating Section */}
-              <div className="flex items-center gap-1 mb-2 sm:mb-4">
-                <div className="flex gap-0.5">
-                  {[...Array(5)].map((_, i) => (
-                    <span
-                      key={i}
-                      className={`text-sm ${
-                        i < Math.floor(product.ratings.stats.avg_rating)
-                          ? "text-yellow-400"
-                          : "text-yellow-300"
-                      }`}
-                    >
-                      ★
-                    </span>
-                  ))}
-                </div>
-                <span className="text-xs font-medium text-foreground ml-1">
-                  {product.ratings.stats.avg_rating.toFixed(1)}
-                </span>
-              </div>
-
-              {/* Price Section */}
-              <div className="mb-2 sm:mb-4 pb-2 sm:pb-4 border-b border-border/5">
-                <div className="md:flex items-baseline gap-2">
-                  {product.old_price && (
-                    <div className="text-xs line-through text-muted-foreground font-medium">
-                      Rs {product.old_price.toLocaleString()}
+      <CartSidebar isOpen={cartOpen} onClose={() => setCartOpen(false)} />
+      <ul className={cx(fontVars, "m-0 p-0 list-none grid gap-4 font-albert text-dt-ink max-[640px]:gap-2.5", cols)}>
+        {isLoading
+          ? Array.from({ length: 8 }).map((_, i) => (
+              <li key={`skeleton-${i}`}>
+                <SkeletonCard />
+              </li>
+            ))
+          : products?.map((product) => {
+              const href = `/product/${product.product_id}`
+              const image = getCDNImageUrl(product.images?.[0]?.image) || "/placeholder.svg"
+              const price = Number(product.price || 0)
+              const old = Number(product.old_price || 0)
+              const saving = old > price ? Math.round(((old - price) / old) * 100) : 0
+              const rating = Number(product.ratings?.stats?.avg_rating || 0)
+              const inStock = Boolean(product.in_stock)
+              const cartProduct = { id: product.product_id, name: product.name, price, image, in_stock: inStock }
+              return (
+                <li key={product.product_id}>
+                  <article
+                    className={cardCls}
+                    onMouseEnter={() => router.prefetch?.(href)}
+                    onFocus={() => router.prefetch?.(href)}
+                  >
+                    <div className={cx(stage, cardHoverStage, "aspect-square !rounded-2xl [&_img]:!p-[10%]")}>
+                      <Image
+                        src={image}
+                        alt=""
+                        fill
+                        loading="lazy"
+                        quality={80}
+                        sizes="(min-width: 1280px) 300px, (min-width: 768px) 30vw, 50vw"
+                        className="transition-transform [transition-duration:420ms] ease-dt group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                      />
+                      <div className="absolute top-2.5 left-2.5 z-[1] flex flex-wrap gap-1.5 pointer-events-none">
+                        {product.deal && (
+                          <span className="px-2.5 py-1 rounded-full bg-dt-orange text-dt-ink text-xs font-bold leading-none">Sale</span>
+                        )}
+                        {saving > 0 && (
+                          <span className="px-2.5 py-1 rounded-full bg-dt-black text-dt-onblack text-xs font-semibold leading-none tabular-nums">
+                            {saving}% off
+                          </span>
+                        )}
+                        {!inStock && (
+                          <span className="px-2.5 py-1 rounded-full bg-dt-white text-dt-muted text-xs font-semibold leading-none ring-1 ring-dt-rule">
+                            Out of stock
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  )}
-                  <div className="text-lg font-bold text-foreground">
-                    Rs {product.price.toLocaleString()}
-                  </div>
-                </div>
-              </div>
 
-              {/* Add to Cart Button */}
-              <Button
-                size="sm"
-                onClick={(e) => handleAddToCart(e, product)}
-                disabled={!product.in_stock}
-                className="text-xs sm:text-sm bg-foreground hover:bg-foreground/85 text-background w-full py-2.5 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 font-semibold mt-auto disabled:bg-gray-400 disabled:cursor-not-allowed"
-              >
-                <ShoppingCart className="mr-2 h-4 w-4" />
-                {product.in_stock ? 'Add to Cart' : 'Out of Stock'}
-              </Button>
-            </div>
-          </Link>
-          ))
-        )}
+                    <div className="flex flex-col gap-1.5 flex-1 px-1 pt-4">
+                      <ProductName
+                        name={product.name || "Product"}
+                        max={70}
+                        href={href}
+                        className={cx(nameText, "!text-[0.9375rem] leading-[1.4] min-h-[2.8em] max-[640px]:!text-dt-sm")}
+                      />
+                      {rating > 0 && (
+                        <p className="m-0 inline-flex items-center gap-1 text-dt-sm text-dt-ink2 tabular-nums">
+                          <Star size={14} aria-hidden="true" className="fill-dt-orange text-dt-orange" />
+                          {rating.toFixed(1)}
+                          <span className="sr-only"> out of 5</span>
+                        </p>
+                      )}
+                      <p className="m-0 mt-auto pt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span className="text-dt-lg font-semibold tabular-nums whitespace-nowrap max-[640px]:text-dt-md">Rs {formatRs(price)}</span>
+                        {old > price && (
+                          <span className="text-dt-muted text-dt-sm line-through tabular-nums whitespace-nowrap">Rs {formatRs(old)}</span>
+                        )}
+                      </p>
+                    </div>
+
+                    <div className={cx(cardActions, "px-1 pt-3 pb-1")}>
+                      <AddToCart product={cartProduct} onAdd={add} className="w-full max-[640px]:!px-2 max-[640px]:!text-xs" />
+                    </div>
+                  </article>
+                </li>
+              )
+            })}
 
         {products?.length === 0 && !isLoading && (
-          <div className="col-span-full">
-            <div className="relative overflow-hidden rounded-xl border border-border/5 bg-gradient-to-b from-slate-50 to-slate-100 p-16 md:p-20 text-center">
-              <SearchX className="h-16 w-16 text-muted-foreground mx-auto mb-5 opacity-40" />
-              <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">No products found</h2>
-              <p className="text-sm text-muted-foreground mb-10 max-w-sm mx-auto font-light">
-                Try adjusting your filters or search to find what you're looking for
+          <li className="col-span-full">
+            <div className="flex flex-col items-center text-center px-6 py-20 rounded-3xl bg-dt-white ring-1 ring-[oklch(17.5%_0.01_255/0.06)]">
+              <span className="inline-grid place-items-center w-16 h-16 mb-6 rounded-full bg-dt-paper2 text-dt-muted">
+                <SearchX size={28} aria-hidden="true" />
+              </span>
+              <h2 className="m-0 !font-heading font-normal text-dt-index tracking-[-0.02em]">No products found</h2>
+              <p className="mt-3 mb-8 max-w-[38ch] text-dt-ink2">
+                Nothing matches these filters. Loosen the price range or clear the filters to see everything.
               </p>
-
-              <div className="flex flex-col sm:flex-row gap-3 flex-wrap items-center justify-center">
-                <Button
-                  onClick={() => (onResetFilters ? onResetFilters() : router.push('/store'))}
-                  className="bg-foreground hover:bg-foreground/85 text-background shadow-sm hover:shadow-md text-sm font-semibold px-6 py-2.5 rounded-lg transition-all duration-200"
-                >
-                  <RotateCcw className="w-4 h-4 mr-2" />
-                  Clear Filters
-                </Button>
-              </div>
+              <button
+                type="button"
+                onClick={() => (onResetFilters ? onResetFilters() : router.push("/store"))}
+                className={btnDark}
+              >
+                <RotateCcw size={16} aria-hidden="true" />
+                Clear filters
+              </button>
             </div>
-          </div>
+          </li>
         )}
-      </div>
+      </ul>
     </>
   )
 }

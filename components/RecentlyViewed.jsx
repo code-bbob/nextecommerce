@@ -20,9 +20,9 @@ export default function RecentlyViewed({ currentProductId }) {
     <div className="relative">
       <button
         onClick={clearRecentlyViewed}
-        className="absolute top-6 right-0 text-sm text-gray-600 hover:text-gray-900 transition-colors z-10"
+        className="absolute top-[96px] right-0 z-10 max-[640px]:top-[76px] text-dt-sm font-medium text-dt-ink2 underline underline-offset-[0.25em] hover:text-dt-ink max-[960px]:top-[64px]"
       >
-        Clear
+        Clear history
       </button>
       <ProductCarousel
         products={filteredProducts.slice(0, 15)}

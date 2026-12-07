@@ -9,6 +9,7 @@ import AddToCart from "@/components/home/AddToCart";
 import useAddToCart from "@/components/home/useAddToCart";
 import CartSidebar from "@/components/cartSidebar";
 import { cx, wrap, sectionL, head, h2, link, meta, price as priceCls, was, stage, stageThumb, skel, skelLine, card, cardHoverStage, cardActions, nameText } from "@/components/home/tw";
+import Cta from "@/components/home/Cta";
 
 const formatRs = (n) => Number(n || 0).toLocaleString();
 
@@ -63,11 +64,11 @@ export default function ProductShowcase() {
   const rowPrice = "m-0 flex flex-col items-end gap-0.5 text-right max-[960px]:flex-row max-[960px]:flex-wrap max-[960px]:items-start max-[960px]:gap-3 max-[960px]:text-left";
 
   return (
-    <section className={sectionL} aria-labelledby="dt-latest-title">
+    <section className="pt-4" aria-labelledby="dt-latest-title">
       <div className={wrap}>
         <div className={head}>
           <h2 id="dt-latest-title" className={h2}>Latest from Digitech</h2>
-          <Link href="/store" className={link}>Shop all products</Link>
+          <Cta href="/store" variant="link">Shop all products</Cta>
         </div>
 
         <div className="grid grid-cols-12 gap-x-8 items-stretch max-[640px]:gap-x-4 max-[960px]:!flex max-[960px]:flex-col max-[960px]:gap-10">

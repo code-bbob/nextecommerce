@@ -13,6 +13,8 @@ import RecentlyViewed from "@/components/RecentlyViewed";
 import RecentlyViewedTracker from "@/components/RecentlyViewedTracker";
 import { Suspense } from "react";
 import { cache } from "react";
+import { fontVars } from "@/components/home/fonts";
+import { cx, wrap } from "@/components/home/tw";
 
 // ISR: Revalidate every 1 hour for fast caching
 export const revalidate = 10;
@@ -142,7 +144,7 @@ export default async function ProductPage({ params }) {
   
   const site = process.env.NEXT_PUBLIC_SITE_URL || "https://example.com";
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 text-foreground font-sans">
+    <div className={cx(fontVars, "min-h-screen bg-dt-paper text-dt-ink font-albert max-[1024px]:pb-[74px]")}>
       <BlackNavBar color="inherit"/>
       
       {/* Track this product view in localStorage */}
@@ -161,7 +163,7 @@ export default async function ProductPage({ params }) {
       </Suspense>
        */}
       {/* Recently Viewed Products */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className={cx(wrap, "pb-24 max-[640px]:pb-16")}>
         <RecentlyViewed currentProductId={id} />
       </div>
       

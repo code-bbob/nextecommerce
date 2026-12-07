@@ -11,7 +11,8 @@ export default function useAddToCart() {
   const isLoggedIn = useSelector((s) => s.access?.isAuthenticated);
   const [cartOpen, setCartOpen] = useState(false);
 
-  const add = (p) => {
+  // Pass { open: false } to add several items and open the cart once yourself
+  const add = (p, { open = true } = {}) => {
     if (!p || !p.in_stock) return;
     const cartItem = { product_id: p.id, price: p.price, image: p.image, name: p.name, quantity: 1 };
     dispatch(addToCart(cartItem));
@@ -24,7 +25,7 @@ export default function useAddToCart() {
       else local.push(cartItem);
       setLocalCart(local);
     }
-    setCartOpen(true);
+    if (open) setCartOpen(true);
   };
 
   return { add, cartOpen, setCartOpen };

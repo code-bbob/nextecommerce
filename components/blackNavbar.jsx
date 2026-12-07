@@ -273,7 +273,7 @@ export default function BlackNavBar({ color = "black" }) {
 
   // The sheet that drops under the category band (brand menu and All Categories share it)
   const sheet =
-    "absolute top-[calc(100%-8px)] inset-x-0 z-40 mx-auto w-[min(1504px,calc(100%-96px))] max-[1440px]:w-[calc(100%-64px)] max-h-[calc(100vh-220px)] overflow-y-auto border border-dt-rule rounded-3xl bg-dt-white text-dt-ink shadow-dt-nav animate-nav-drop motion-reduce:animate-none";
+    "pointer-events-auto absolute top-[calc(100%-8px)] inset-x-0 z-40 mx-auto w-[min(1504px,calc(100%-96px))] max-[1440px]:w-[calc(100%-64px)] max-h-[calc(100vh-220px)] overflow-y-auto border border-dt-rule rounded-3xl bg-dt-white text-dt-ink shadow-dt-nav animate-nav-drop motion-reduce:animate-none";
 
   const renderMegaMenu = () => {
     if (!activeCategory) return null;
@@ -457,7 +457,7 @@ export default function BlackNavBar({ color = "black" }) {
 
       <header
         className={cx(
-          "fixed inset-x-0 top-0 z-40 bg-dt-paper text-dt-ink transition-transform [transition-duration:240ms] ease-nav motion-reduce:transition-none",
+          "fixed inset-x-0 top-0 z-40 text-dt-ink transition-transform [transition-duration:240ms] ease-nav motion-reduce:transition-none",
           // past the first screen the notice bar tucks away
           compact && "md:-translate-y-11"
         )}
@@ -505,8 +505,26 @@ export default function BlackNavBar({ color = "black" }) {
         </div>
 
         {/* Main bar */}
-        <div className="h-[92px] max-md:h-16 max-md:border-b max-md:border-dt-rule">
-          <div className={cx(inner, "flex items-center gap-8 h-full max-[1440px]:gap-6 max-md:gap-1")}>
+        {/* One floating card holds both rows (desktop): its surface sits behind the main row and the category band */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-[56px] h-[134px] pointer-events-none max-md:hidden"
+        >
+          <div className={cx(inner, "h-full")}>
+            <div className="pointer-events-auto h-full -mx-2.5 rounded-[36px] bg-[oklch(99.6%_0.002_250/0.88)] backdrop-blur-xl shadow-dt-nav ring-1 ring-[oklch(17.5%_0.01_255/0.06)]" />
+          </div>
+        </div>
+
+        {/* Main bar: the card's first row on desktop; on phones a capsule of its own */}
+        <div className="relative z-10 h-[84px] pt-3 pointer-events-none max-md:h-[72px] max-md:pt-2 max-md:pb-2">
+          <div className={cx(inner, "h-full")}>
+            <div
+              className={cx(
+                "pointer-events-auto flex items-center gap-8 h-full pl-3",
+                "max-[1440px]:gap-6 max-md:gap-1 max-md:pl-1.5 max-md:pr-1.5 max-md:rounded-full",
+                "max-md:bg-[oklch(99.6%_0.002_250/0.88)] max-md:backdrop-blur-xl max-md:shadow-dt-nav max-md:ring-1 max-md:ring-[oklch(17.5%_0.01_255/0.06)]"
+              )}
+            >
             <button
               type="button"
               onClick={() => setIsSidePanelOpen(true)}
@@ -605,6 +623,7 @@ export default function BlackNavBar({ color = "black" }) {
                 )}
               </button>
             </div>
+            </div>
           </div>
         </div>
 
@@ -676,9 +695,9 @@ export default function BlackNavBar({ color = "black" }) {
             document.body
           )}
 
-        {/* Category bar: a floating black band, All Categories first, Custom PC last */}
+        {/* Category bar: the black band, the card's second row; All Categories first, Custom PC last */}
         <div
-          className="relative h-[68px] pb-4 max-md:hidden"
+          className="relative h-[62px] pb-2.5 pointer-events-none max-md:hidden"
           onMouseLeave={() => {
             setActiveCategory(null);
             setAllOpen(false);
@@ -693,7 +712,11 @@ export default function BlackNavBar({ color = "black" }) {
           <div className={inner}>
             <nav
               aria-label="Categories"
-              className="flex items-center gap-2 h-[52px] pl-3 pr-1 rounded-full bg-dt-black text-dt-onblack shadow-dt-nav max-[1024px]:justify-between"
+              className={cx(
+                "relative pointer-events-auto flex items-center gap-2 h-[52px] pl-3 pr-1.5 rounded-full bg-dt-black text-dt-onblack shadow-dt-nav max-[1024px]:justify-between",
+                // while a menu is open, an invisible strip bridges the gap down to it so the pointer can cross
+                (activeCategory || allOpen) && "after:absolute after:inset-x-0 after:top-full after:h-4 after:content-['']"
+              )}
             >
               <button
                 type="button"
@@ -775,7 +798,7 @@ export default function BlackNavBar({ color = "black" }) {
               </Link>
             </nav>
           </div>
-
+        
           {allOpen && (
             <div className={sheet}>
               <ul className="m-0 p-6 list-none grid grid-cols-4 gap-2 max-[1280px]:grid-cols-3">
@@ -801,8 +824,8 @@ export default function BlackNavBar({ color = "black" }) {
         </div>
       </header>
 
-      {/* Holds the page below the fixed header: 44 notice + 92 main + 68 category band; 64 on phones */}
-      <div className="h-[204px] max-md:h-16" aria-hidden="true" />
+      {/* Holds the page below the fixed header: 44 notice + the 134px card (12 above it, 14 below); 72 on phones */}
+      <div className="h-[204px] max-md:h-[72px]" aria-hidden="true" />
     </>
   );
 }

@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { getCDNImageUrl } from "@/utils/imageUtils";
 import publicFetch from "@/utils/publicFetch";
-import { Package } from 'lucide-react';
 import CarouselWrapper from './CarouselWrapper.client';
 
 async function getComplementary(productId) {
@@ -31,26 +30,30 @@ async function getComplementary(productId) {
 function ProductCard({ product }) {
   const url = `/product/${product.product_id ?? product.id ?? product.slug}`;
   const img = getCDNImageUrl(product.images?.[0]?.image);
-  
+
   return (
-    <article className="group flex-none w-[180px] sm:w-[220px] snap-start">
-      <Link href={url} prefetch aria-label={`View ${product.name}`} className="block">
-        <div className="relative aspect-[4/5] rounded-lg overflow-hidden border border-border bg-card mb-2">
+    <article className="group flex-none w-[232px] snap-start max-[640px]:w-[180px]">
+      <Link
+        href={url}
+        prefetch
+        className="flex flex-col h-full p-3 rounded-[20px] bg-dt-white ring-1 ring-[oklch(17.5%_0.01_255/0.06)] transition-[box-shadow,transform] duration-200 ease-dt hover:-translate-y-0.5 hover:shadow-dt-nav focus-visible:outline focus-visible:outline-2 focus-visible:outline-dt-focus focus-visible:outline-offset-2 motion-reduce:transition-none"
+      >
+        <div className="relative aspect-square rounded-2xl overflow-hidden bg-dt-paper2">
           {img && (
             <Image
               src={img}
-              alt={product.name}
+              alt=""
               fill
-              sizes="220px"
+              sizes="232px"
               style={{ objectFit: 'contain' }}
-              className="group-hover:scale-105 transition-transform duration-300"
+              className="p-[10%] mix-blend-multiply transition-transform [transition-duration:420ms] ease-dt group-hover:scale-[1.04] motion-reduce:transition-none"
             />
           )}
         </div>
-        <h3 className="text-sm font-medium line-clamp-2 mb-1 text-foreground">
+        <h3 className="m-0 px-1 pt-4 !font-albert font-normal text-[0.9375rem] leading-[1.4] line-clamp-2 min-h-[2.8em] text-dt-ink">
           {product.name}
         </h3>
-        <p className="text-base font-bold text-foreground">
+        <p className="m-0 px-1 pt-2 mt-auto text-dt-lg font-semibold tabular-nums text-dt-ink">
           Rs {Number(product.price || 0).toLocaleString()}
         </p>
       </Link>
@@ -64,11 +67,10 @@ export default async function CompleteSetup({ productId }) {
   if (!products?.length) return null;
 
   return (
-    <section className="py-6 border-t border-gray-200">
-      <div className="flex items-center gap-3 mb-4">
-        <Package className="w-5 h-5 text-gray-700" />
-        <h2 className="text-xl font-semibold text-gray-900">Complete Your Setup</h2>
-        <span className="text-sm text-gray-500">({products.length})</span>
+    <section aria-labelledby="setup-h">
+      <div className="flex items-baseline gap-3 mb-8 max-[640px]:mb-6">
+        <h2 id="setup-h" className="m-0 !font-heading font-normal tracking-[-0.022em] leading-[1.08] text-dt-section text-dt-ink">Complete your setup</h2>
+        <span className="text-dt-sm text-dt-muted tabular-nums">{products.length}</span>
       </div>
       
       <CarouselWrapper productCount={products.length}>

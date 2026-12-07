@@ -1,15 +1,16 @@
 "use client";
-import { OrderSummary } from "@/components/orderSummary";
-import { ChevronLeft, CreditCard, AlertCircle, CheckCircle } from "lucide-react";
-import Link from "next/link";
+import { ChevronLeft, Banknote, AlertCircle, LockKeyhole, X, CircleCheck, PackageSearch, ArrowRight } from "lucide-react";
 import Image from "next/image";
+import { getCDNImageUrl } from "@/utils/imageUtils";
+import Link from "next/link";
 import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import customFetch from "@/utils/customFetch";
+import fetchResult from "@/utils/fetchResult";
 import { fetchCartFromServer, clearCart } from "@/redux/cartSlice";
 import { resetCheckout } from "@/redux/checkoutSlice";
-import BlackNavBar from "@/components/blackNavbar";
+import CheckoutShell, { Panel, ReviewRow, focus } from "@/components/checkout/CheckoutShell";
+import { cx, btn, btnDark, btnQuiet } from "@/components/home/tw";
 import toast from "react-hot-toast";
 import { clearLocalCart } from "@/utils/localCart";
 
@@ -68,12 +69,16 @@ export default function PaymentPage() {
   const [validationErrors, setValidationErrors] = useState([]);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [auctionErrors, setAuctionErrors] = useState([]);
+  // Set the moment the order is accepted, so the page shows the confirmation instead of the form
+  const [placed, setPlaced] = useState(null);
 
   useEffect(() => {
+    // Once an order is placed the checkout details are cleared on purpose; don't bounce back to step 1
+    if (placed) return;
     if (!email || !shippingAddress.address) {
       router.replace("/checkout");
     }
-  }, [email, shippingAddress.address, router]);
+  }, [placed, email, shippingAddress.address, router]);
 
   // Validate form data on component load and when checkout data changes
   useEffect(() => {
@@ -135,7 +140,7 @@ export default function PaymentPage() {
       };
 
       // Single API call to create order and delivery in one request
-      const res = await customFetch(`cart/api/checkout/`, {
+      const res = await fetchResult(`cart/api/checkout/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(checkoutPayload),
@@ -158,6 +163,20 @@ export default function PaymentPage() {
         throw new Error(errorData?.detail || errorData?.message || "Failed to place order");
       }
 
+      // Show the confirmation straight away, from a copy taken before the cart and checkout are cleared
+      const order = await res.json().catch(() => null);
+      setPlaced({
+        id: order?.id ?? null,
+        total,
+        email,
+        phone,
+        name: [shippingAddress.firstName, shippingAddress.lastName].filter(Boolean).join(" "),
+        address: [shippingAddress.address, shippingAddress.apartment, shippingAddress.city].filter(Boolean).join(", "),
+        items: cartItems.map((i) => ({ name: i.name, image: i.image, quantity: i.quantity, price: i.price, variant: i.variant })),
+      });
+      setLoading(false);
+      window.scrollTo({ top: 0 });
+
       // Clear cart for both logged-in and guest users
       if (isLoggedIn) {
         await dispatch(fetchCartFromServer());
@@ -168,12 +187,7 @@ export default function PaymentPage() {
 
       // Reset checkout form
       await dispatch(resetCheckout());
-      toast.success("Order placed successfully!");
-      
-      // Small delay to ensure state updates before navigation
-      setTimeout(() => {
-        router.push(`/`);
-      }, 500);
+      toast.success("Order placed");
     } catch (err) {
       console.error("Order creation failed:", err);
       toast.error(err.message || "Failed to place order");
@@ -204,282 +218,238 @@ export default function PaymentPage() {
     setShowConfirmation(true);
   };
 
+  const fmt = (n) => Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+  const name = [shippingAddress.firstName, shippingAddress.lastName].filter(Boolean).join(" ");
+  const shipTo = [shippingAddress.address, shippingAddress.apartment, shippingAddress.city].filter(Boolean).join(", ");
+  const methodLabel = `${shippingMethod ? shippingMethod.charAt(0).toUpperCase() + shippingMethod.slice(1) : "Standard"} delivery · Rs ${fmt(shippingCost)}`;
+
+  if (placed) {
+    const count = placed.items.reduce((n, i) => n + (Number(i.quantity) || 0), 0);
+    return (
+      <CheckoutShell step={4} summary={false}>
+        <div className="flex flex-col gap-4">
+          <Panel className="text-center flex flex-col items-center !py-12 max-[640px]:!py-10">
+            <span className="inline-grid place-items-center w-16 h-16 rounded-full bg-dt-orange text-dt-ink">
+              <CircleCheck size={32} aria-hidden="true" />
+            </span>
+            <h1 className="m-0 mt-6 !font-heading font-normal text-dt-section leading-[1.08] tracking-[-0.022em]" role="status">
+              Thank you{placed.name ? `, ${shippingAddress.firstName || placed.name.split(" ")[0]}` : ""}. Your order is placed.
+            </h1>
+            <p className="m-0 mt-4 max-w-[46ch] text-dt-md text-dt-ink2">
+              We'll deliver it to {placed.address || "your address"}. You'll pay Rs {fmt(placed.total)} in cash when it's delivered.
+            </p>
+            {placed.id && (
+              <p className="m-0 mt-6 px-4 py-2 rounded-full bg-dt-paper text-dt-sm text-dt-ink2 [overflow-wrap:anywhere]">
+                Order number <span className="font-semibold text-dt-ink tabular-nums">{String(placed.id).slice(0, 8).toUpperCase()}</span>
+              </p>
+            )}
+            <div className="mt-8 flex gap-3 flex-wrap justify-center max-[640px]:flex-col max-[640px]:w-full">
+              {placed.id && (
+                <Link href={`/tracking/${placed.id}`} className={cx(btnDark, "!min-h-14 !px-7 !text-base")}>
+                  <PackageSearch size={18} aria-hidden="true" />
+                  Track your order
+                </Link>
+              )}
+              <Link href="/store" className={cx(btn, "!min-h-14 !px-7 !text-base")}>
+                Continue shopping
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </div>
+          </Panel>
+
+          <Panel title={`What you ordered · ${count} ${count === 1 ? "item" : "items"}`}>
+            <ul className="m-0 p-0 list-none flex flex-col gap-4">
+              {placed.items.map((i, idx) => (
+                <li key={idx} className="flex items-center gap-4">
+                  <span className="relative flex-none w-16 h-16 rounded-2xl bg-dt-paper2 overflow-hidden">
+                    <Image src={getCDNImageUrl(i.image) || "/placeholder.svg"} alt="" fill sizes="64px" className="object-contain p-1.5 mix-blend-multiply" />
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-dt-sm font-medium leading-[1.4] line-clamp-2">{i.name}</span>
+                    <span className="block mt-0.5 text-dt-xs text-dt-muted">{[i.variant, `Qty ${i.quantity}`].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <span className="text-dt-sm font-semibold tabular-nums whitespace-nowrap">Rs {fmt(i.price * i.quantity)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 pt-5 border-t border-dt-rule flex items-baseline justify-between gap-4">
+              <span className="font-semibold">To pay on delivery</span>
+              <span className="font-light text-dt-index leading-none tabular-nums">Rs {fmt(placed.total)}</span>
+            </div>
+          </Panel>
+        </div>
+      </CheckoutShell>
+    );
+  }
+
   if (loading) {
     return (
-      <div className="h-screen">
-        <BlackNavBar />
-        <div className="flex justify-center items-center h-[calc(100vh-200px)]">
-          <div className="space-y-4 text-center">
-            <div className="w-12 h-12 border-4 border-black border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-sm text-gray-400">Processing your order...</p>
-            <p className="text-xs text-gray-500">Please do not close or refresh this page</p>
-          </div>
-        </div>
-      </div>
+      <CheckoutShell step={3}>
+        <Panel className="flex flex-col items-center text-center !py-20">
+          <span className="w-12 h-12 rounded-full border-4 border-dt-paper2 border-t-dt-orange animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          <p className="mt-6 mb-0 text-dt-lg font-semibold" role="status">Placing your order…</p>
+          <p className="mt-1 mb-0 text-dt-sm text-dt-ink2">Please keep this page open.</p>
+        </Panel>
+      </CheckoutShell>
     );
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className="order-first lg:order-last">
-            <OrderSummary />
-          </div>
-          <div className="flex-1 space-y-8">
-            <nav className="text-sm mb-8">
-              <ol className="flex items-center space-x-2">
-                <div className="w-16 mr-4 ">
-                  <Image src="/images/digi.png" alt="logo" width={50} height={30} />
-                </div>
-                <li>
-                  <Link href="/checkout" className="text-blue-500 hover:text-blue-400">
-                    Information
-                  </Link>
-                </li>
-                <li>›</li>
-                <li>
-                  <Link href="/checkout/shipping" className="text-blue-500 hover:text-blue-400">
-                    Shipping
-                  </Link>
-                </li>
-                <li>›</li>
-                <li className="text-white">Payment</li>
-              </ol>
-            </nav>
-
-            {/* Display Validation Errors */}
-            {validationErrors.length > 0 && (
-              <div className="bg-red-900/20 border border-red-800 rounded-lg p-4 space-y-2">
-                <div className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
-                  <div className="flex-1 space-y-1">
-                    <h3 className="font-semibold text-red-400">Please fix the following errors:</h3>
-                    <ul className="text-sm text-red-300 space-y-1 list-disc list-inside">
-                      {validationErrors.map((error, idx) => (
-                        <li key={idx}>{error}</li>
-                      ))}
-                    </ul>
-                    <p className="text-xs text-red-400 mt-2">
-                      Click "Change" above to update your information
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Display Auction Errors */}
-            {auctionErrors.length > 0 && (
-              <div className="bg-yellow-900/20 border border-yellow-700 rounded-lg p-4 space-y-2">
-                <div className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
-                  <div className="flex-1 space-y-2">
-                    <h3 className="font-semibold text-yellow-600">⏰ Auction Items No Longer Available</h3>
-                    <p className="text-sm text-yellow-700 mb-2">The following auction items have already been purchased:</p>
-                    <div className="space-y-2">
-                      {auctionErrors.map((error, idx) => (
-                        <div key={idx} className="bg-black/30 rounded p-3 border border-yellow-700/50">
-                          <p className="font-medium text-yellow-500">{error.product_name}</p>
-                          <p className="text-sm text-yellow-600">{error.message}</p>
-                        </div>
-                      ))}
-                    </div>
-                    <p className="text-xs text-yellow-600 mt-3 border-t border-yellow-700/50 pt-3">
-                      Please remove these items from your cart and try again, or check out other amazing products!
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="border border-gray-800 rounded-lg">
-              <div className="p-4 flex justify-between items-center border-b border-gray-800">
-                <div>
-                  <span className="text-gray-400">Contact</span>
-                  <p className="text-sm mt-1">{email || "example@email.com"}</p>
-                </div>
-                <Link href="/checkout" className="text-blue-500 text-sm hover:text-blue-400">
-                  Change
-                </Link>
-              </div>
-              <div className="p-4 flex justify-between items-center border-b border-gray-800">
-                <div>
-                  <span className="text-gray-400">Ship to</span>
-                  <p className="text-sm mt-1 capitalize">
-                    {shippingAddress.address || "123 Street Name, City, State ZIP"}
-                  </p>
-                </div>
-                <Link href="/checkout" className="text-blue-500 text-sm hover:text-blue-400">
-                  Change
-                </Link>
-              </div>
-              <div className="p-4 flex justify-between items-center">
-                <div>
-                  <span className="text-gray-400">Shipping method</span>
-                  <p className="text-sm mt-1">
-                    {shippingMethod === "Urgent"
-                      ? "Urgent · RS. 8.90"
-                      : "Standard · Rs. 100"}
-                  </p>
-                </div>
-                <Link href="/checkout/shipping" className="text-blue-500 text-sm hover:text-blue-400">
-                  Change
-                </Link>
-              </div>
+    <CheckoutShell step={3} title="Review and pay">
+      <div className="flex flex-col gap-4">
+        {validationErrors.length > 0 && (
+          <div role="alert" className="flex gap-3 p-5 rounded-2xl bg-[oklch(97%_0.02_27)] ring-1 ring-[oklch(85%_0.08_27)]">
+            <AlertCircle size={20} aria-hidden="true" className="flex-none mt-0.5 text-[oklch(50%_0.2_27)]" />
+            <div className="min-w-0">
+              <p className="m-0 font-semibold text-[oklch(40%_0.16_27)]">A few details need fixing first</p>
+              <ul className="m-0 mt-2 pl-4 list-disc text-dt-sm text-[oklch(40%_0.16_27)] flex flex-col gap-1">
+                {validationErrors.map((error, idx) => (
+                  <li key={idx}>{error}</li>
+                ))}
+              </ul>
+              <p className="m-0 mt-2 text-dt-xs text-[oklch(45%_0.12_27)]">Use "Change" below to update them.</p>
             </div>
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">Payment</h2>
-              <p className="text-sm text-gray-400">All transactions are secure.</p>
+          </div>
+        )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Payment Method Selector */}
-                <div className="space-y-3">
-                  <label className="flex items-center p-4 border border-gray-800 rounded-lg cursor-pointer hover:bg-gray-900 transition" onClick={() => setPaymentMethod("cod")}>
-                    <input
-                      type="radio"
-                      name="payment"
-                      value="cod"
-                      checked={paymentMethod === "cod"}
-                      onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="mr-3"
-                      disabled={loading}
-                    />
-                    <div className="flex items-center flex-1">
-                      <CreditCard className="h-5 w-5 mr-3 text-green-500" />
-                      <div>
-                        <p className="font-medium">Cash on Delivery (COD)</p>
-                        <p className="text-xs text-gray-400">Pay when you receive your order</p>
-                      </div>
-                    </div>
-                  </label>
+        {auctionErrors.length > 0 && (
+          <div role="alert" className="flex gap-3 p-5 rounded-2xl bg-[oklch(97.5%_0.03_80)] ring-1 ring-[oklch(85%_0.09_80)]">
+            <AlertCircle size={20} aria-hidden="true" className="flex-none mt-0.5 text-[oklch(55%_0.13_70)]" />
+            <div className="min-w-0 flex-1">
+              <p className="m-0 font-semibold text-[oklch(40%_0.1_70)]">Some auction items are no longer available</p>
+              <ul className="m-0 mt-3 p-0 list-none flex flex-col gap-2">
+                {auctionErrors.map((error, idx) => (
+                  <li key={idx} className="p-3 rounded-xl bg-dt-white text-dt-sm">
+                    <span className="block font-semibold">{error.product_name}</span>
+                    <span className="block text-dt-ink2">{error.message}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="m-0 mt-3 text-dt-xs text-[oklch(40%_0.1_70)]">Remove them from your cart and try again.</p>
+            </div>
+          </div>
+        )}
+
+        <Panel>
+          <ReviewRow label="Contact" value={[email, phone].filter(Boolean).join(" · ")} href="/checkout" />
+          <ReviewRow label="Deliver to" value={[name, shipTo].filter(Boolean).join(", ")} href="/checkout" />
+          <ReviewRow label="Method" value={methodLabel} href="/checkout/shipping" />
+        </Panel>
+
+        <Panel title="Payment">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+            <label className="flex items-center gap-4 p-5 rounded-2xl cursor-pointer bg-dt-paper ring-2 ring-dt-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dt-focus has-[:focus-visible]:outline-offset-2">
+              <input
+                type="radio"
+                name="payment"
+                value="cod"
+                checked={paymentMethod === "cod"}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+                className="sr-only"
+                disabled={loading}
+              />
+              <span aria-hidden="true" className="inline-grid place-items-center w-5 h-5 rounded-full ring-2 ring-dt-ink flex-none">
+                <span className="w-2.5 h-2.5 rounded-full bg-dt-ink" />
+              </span>
+              <Banknote size={24} aria-hidden="true" className="flex-none text-dt-ink2" />
+              <span className="flex-1 min-w-0">
+                <span className="block font-semibold">Cash on delivery</span>
+                <span className="block mt-0.5 text-dt-sm text-dt-ink2">Pay when your order arrives</span>
+              </span>
+            </label>
+
+            {paymentMethod === "cod" && (
+              <div className="flex flex-col gap-4">
+                <div className="flex items-baseline justify-between gap-4 pt-2">
+                  <span className="text-dt-md font-semibold">To pay on delivery</span>
+                  <span className="font-light text-dt-figure leading-none tracking-[-0.03em] tabular-nums">Rs {fmt(total)}</span>
                 </div>
-
-                {/* COD Payment Section */}
-                {paymentMethod === "cod" && (
-                  <div className="bg-gray-900 rounded-lg p-6 border border-gray-800 space-y-4">
-                    <div className="space-y-2">
-                      <h3 className="font-semibold">Order Summary</h3>
-                      <div className="flex justify-between text-sm py-2">
-                        <span className="text-gray-400">Subtotal:</span>
-                        <span>Rs. {subtotal.toFixed(2)}</span>
-                      </div>
-                      <div className="flex justify-between text-sm py-2">
-                        <span className="text-gray-400">Shipping:</span>
-                        <span>Rs. {shippingCost.toFixed(2)}</span>
-                      </div>
-                      {discount > 0 && (
-                        <div className="flex justify-between text-sm py-2 text-green-500">
-                          <span>Discount:</span>
-                          <span>Rs. -{discount.toFixed(2)}</span>
-                        </div>
-                      )}
-                      <div className="border-t border-gray-700 my-2"></div>
-                      <div className="flex justify-between font-semibold">
-                        <span>Total:</span>
-                        <span>Rs. {total.toFixed(2)}</span>
-                      </div>
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={loading || validationErrors.length > 0}
-                      className="w-full bg-green-600 hover:bg-green-700 text-white justify-center font-semibold py-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {loading ? "Processing..." : "Place Order (COD)"}
-                    </button>
-                    {validationErrors.length > 0 && (
-                      <p className="text-xs text-red-400 text-center">
-                        Fix the errors above to proceed
-                      </p>
-                    )}
-                  </div>
+                <button
+                  type="submit"
+                  disabled={loading || validationErrors.length > 0}
+                  className={cx(btn, "w-full !min-h-14 !text-base disabled:!bg-dt-paper2 disabled:!text-dt-muted disabled:!shadow-none disabled:cursor-not-allowed")}
+                >
+                  <LockKeyhole size={18} aria-hidden="true" />
+                  {loading ? "Processing…" : "Place order"}
+                </button>
+                {validationErrors.length > 0 && (
+                  <p className="m-0 text-center text-dt-xs text-[oklch(50%_0.2_27)]">Fix the details above to place your order.</p>
                 )}
-              </form>
-            </section>
+              </div>
+            )}
+          </form>
+        </Panel>
 
-            <div className="flex justify-between items-center">
-              <Link 
-                href="/checkout/shipping" 
-                className={`text-blue-500 hover:text-blue-400 flex items-center ${loading ? "opacity-50 pointer-events-none" : ""}`}
-              >
-                <ChevronLeft className="h-4 w-4 mr-1" />
-                Return to shipping
-              </Link>
-            </div>
-          </div>
+        <div className="mt-2">
+          <Link
+            href="/checkout/shipping"
+            className={cx("inline-flex items-center gap-1.5 min-h-11 text-dt-sm font-medium text-dt-ink2 hover:text-dt-ink rounded-full", focus, loading && "opacity-50 pointer-events-none")}
+          >
+            <ChevronLeft size={16} aria-hidden="true" />
+            Back to shipping
+          </Link>
         </div>
       </div>
 
-      {/* Order Confirmation Modal */}
+      {/* Order confirmation */}
       {showConfirmation && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-lg max-w-md w-full space-y-4">
-            <div className="bg-gray-800/50 p-6 space-y-2">
-              <div className="flex items-center gap-2">
-                <CheckCircle className="h-6 w-6 text-green-500" />
-                <h2 className="text-xl font-semibold">Confirm Your Order</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[oklch(17.5%_0.01_255/0.4)]" onClick={() => setShowConfirmation(false)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-h"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.key === "Escape" && setShowConfirmation(false)}
+            className="relative w-full max-w-[440px] p-8 rounded-3xl bg-dt-white shadow-dt-nav max-[640px]:p-6"
+          >
+            <button
+              type="button"
+              onClick={() => setShowConfirmation(false)}
+              aria-label="Close"
+              className={cx("absolute top-4 right-4 inline-grid place-items-center w-10 h-10 rounded-full hover:bg-dt-paper2", focus)}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+            <h2 id="confirm-h" className="m-0 !font-heading font-normal text-dt-title tracking-[-0.02em]">Place this order?</h2>
+            <p className="m-0 mt-2 text-dt-sm text-dt-ink2">You'll pay in cash when it's delivered.</p>
+
+            <dl className="m-0 mt-6 flex flex-col gap-2.5 text-dt-sm">
+              <div className="flex justify-between gap-4"><dt className="text-dt-ink2">Subtotal</dt><dd className="m-0 tabular-nums">Rs {fmt(subtotal)}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-dt-ink2">Delivery</dt><dd className="m-0 tabular-nums">Rs {fmt(shippingCost)}</dd></div>
+              {discount > 0 && (
+                <div className="flex justify-between gap-4"><dt className="text-dt-ink2">Discount</dt><dd className="m-0 font-semibold tabular-nums">−Rs {fmt(discount)}</dd></div>
+              )}
+              <div className="flex justify-between items-baseline gap-4 mt-1 pt-3 border-t border-dt-rule">
+                <dt className="font-semibold">Total to pay</dt>
+                <dd className="m-0 text-dt-index font-light leading-none tabular-nums">Rs {fmt(total)}</dd>
               </div>
-              <p className="text-sm text-gray-400">Please review your order details before placing it.</p>
+            </dl>
+
+            <div className="mt-5 p-4 rounded-2xl bg-dt-paper text-dt-sm text-dt-ink2 flex flex-col gap-1 [overflow-wrap:anywhere]">
+              <p className="m-0"><span className="font-semibold text-dt-ink">To:</span> {[name, shipTo].filter(Boolean).join(", ")}</p>
+              <p className="m-0"><span className="font-semibold text-dt-ink">Contact:</span> {[email, phone].filter(Boolean).join(" · ")}</p>
             </div>
 
-            <div className="px-6 space-y-3">
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between border-b border-gray-700 pb-2">
-                  <span className="text-gray-400">Subtotal:</span>
-                  <span>Rs. {subtotal.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between border-b border-gray-700 pb-2">
-                  <span className="text-gray-400">Shipping:</span>
-                  <span>Rs. {shippingCost.toFixed(2)}</span>
-                </div>
-                {discount > 0 && (
-                  <div className="flex justify-between border-b border-gray-700 pb-2 text-green-500">
-                    <span>Discount:</span>
-                    <span>Rs. -{discount.toFixed(2)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between font-semibold pt-2">
-                  <span>Total to Pay:</span>
-                  <span className="text-green-500">Rs. {total.toFixed(2)}</span>
-                </div>
-              </div>
-
-              <div className="bg-gray-800/50 p-3 rounded space-y-1 text-sm">
-                <p className="text-gray-400">
-                  <span className="font-medium">Delivery To:</span> {shippingAddress.address}
-                </p>
-                <p className="text-gray-400">
-                  <span className="font-medium">Method:</span> {shippingMethod}
-                </p>
-                <p className="text-gray-400">
-                  <span className="font-medium">Contact:</span> {email}
-                </p>
-              </div>
-            </div>
-
-            <div className="px-6 pb-6 space-y-3">
+            <div className="mt-6 flex flex-col gap-2">
               <button
                 type="button"
+                autoFocus
                 onClick={async () => {
                   setShowConfirmation(false);
                   await handleCODPayment();
                 }}
                 disabled={loading}
-                className="w-full bg-green-600 flex justify-center hover:bg-green-700 text-white font-semibold py-2.5 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                className={cx(btn, "w-full !min-h-14 !text-base")}
               >
-                {loading ? "Processing..." : "Confirm & Place Order"}
+                {loading ? "Processing…" : "Confirm and place order"}
               </button>
-              <button
-                type="button"
-                onClick={() => setShowConfirmation(false)}
-                disabled={loading}
-                className="w-full bg-gray-800 flex justify-center hover:bg-gray-700 text-white font-semibold py-2.5 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Cancel
+              <button type="button" onClick={() => setShowConfirmation(false)} disabled={loading} className={cx(btnQuiet, "w-full")}>
+                Go back
               </button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </CheckoutShell>
   );
 }

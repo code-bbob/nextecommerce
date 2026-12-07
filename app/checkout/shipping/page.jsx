@@ -5,13 +5,10 @@ import {
   updateShippingMethod,
   updateShippingCost,
 } from "@/redux/checkoutSlice";
-import { OrderSummary } from "@/components/orderSummary";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, ArrowRight, Truck } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
+import CheckoutShell, { Panel, ReviewRow, focus } from "@/components/checkout/CheckoutShell";
+import { cx, btn } from "@/components/home/tw";
 import { useRouter } from "next/navigation";
 
 const shippingMethods = [
@@ -38,96 +35,69 @@ export default function ShippingPage() {
     dispatch(updateShippingCost(selectedCost));
   }, [selectedMethod, selectedCost, dispatch]);
 
+  const addr = checkout.shippingAddress;
+  const shipTo = [addr.address, addr.apartment, addr.city].filter(Boolean).join(", ");
+  const name = [addr.firstName, addr.lastName].filter(Boolean).join(" ");
+
   return (
-    <div className="min-h-screen bg-black text-white">
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className="order-first lg:order-last">
-            <OrderSummary />
-          </div>
-          <div className="flex-1 space-y-8">
-            <nav className="text-sm mb-8">
-              <ol className="flex items-center space-x-2">
-              <div className="w-16 mr-4 ">
-                <Image src="/images/digi.png" alt="logo" width={50} height={30} />
-              </div> 
-                <li>
-                  <Link href="/checkout" className="text-blue-500 hover:text-blue-400">
-                    Information
-                  </Link>
-                </li>
-                <li>›</li>
-                <li className="text-white">Shipping</li>
-                <li>›</li>
-                <li className="text-gray-500">Payment</li>
-              </ol>
-            </nav>
-            <div className="border border-gray-800 rounded-lg">
-              <div className="p-4 flex justify-between items-center border-b border-gray-800">
-                <div>
-                  <span className="text-gray-400">Contact</span>
-                  <p className="text-sm mt-1">{checkout.email || "example@email.com"}</p>
-                </div>
-                <Link href="/checkout" className="text-blue-500 text-sm hover:text-blue-400">
-                  Change
-                </Link>
-              </div>
-              <div className="p-4 flex justify-between items-center border-b border-gray-800">
-                <div>
-                  <span className="text-gray-400">Ship to</span>
-                  <p className="text-sm mt-1">
-                    {checkout.shippingAddress.address || "123 Street Name, City, State ZIP"}
-                  </p>
-                </div>
-                <Link href="/checkout" className="text-blue-500 text-sm hover:text-blue-400">
-                  Change
-                </Link>
-              </div>
-            </div>
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">Shipping method</h2>
-              <RadioGroup
-                value={selectedMethod}
-                onValueChange={(value) => {
-                  setSelectedMethod(value);
-                  const method = shippingMethods.find((m) => m.id === value);
-                  if (method) {
-                    setSelectedCost(method.price);
-                  }
-                }}
-                className="space-y-2"
-              >
-                {shippingMethods.map((method) => (
-                  <Label htmlFor={method.id} className="cursor-pointer">
-                  <div
-                    key={method.id}
-                    className="flex justify-between border border-gray-800 rounded-lg p-4 cursor-pointer hover:border-gray-700"
-                  >
-                        <div className="flex items-center gap-4">
-                      <RadioGroupItem className="text-white border-white" value={method.id} id={method.id} />
-                    <div className=" ">
-                          <p>{method.name}</p>
-                          <p className="text-sm mt-1 text-gray-400">{method.duration}</p>
-                        </div>
-                    </div>
-                    <span>Rs. {method.price} </span>
-                  </div>
-                      </Label>
-                ))}
-              </RadioGroup>
-            </section>
-            <div className="flex justify-between items-center">
-              <Link href="/checkout" className="text-blue-500 hover:text-blue-400 flex items-center">
-                <ChevronLeft className="h-4 w-4 mr-1" />
-                Return to information
-              </Link>
-              <Link href="/checkout/payment">
-                <Button className="bg-blue-500 hover:bg-blue-600">Continue to payment</Button>
-              </Link>
-            </div>
-          </div>
+    <CheckoutShell step={2} title="How should it get to you?">
+      <div className="flex flex-col gap-4">
+        <Panel>
+          <ReviewRow label="Contact" value={[checkout.email, checkout.phone].filter(Boolean).join(" · ")} href="/checkout" />
+          <ReviewRow label="Deliver to" value={[name, shipTo].filter(Boolean).join(", ")} href="/checkout" />
+        </Panel>
+
+        <Panel title="Delivery method">
+          <fieldset className="m-0 p-0 border-0 flex flex-col gap-3">
+            <legend className="sr-only">Delivery method</legend>
+            {shippingMethods.map((method) => {
+              const checked = selectedMethod === method.id;
+              return (
+                <label
+                  key={method.id}
+                  className={cx(
+                    "flex items-center gap-4 p-5 rounded-2xl cursor-pointer transition-[box-shadow,background-color] duration-150",
+                    checked ? "bg-dt-paper ring-2 ring-dt-ink" : "bg-dt-white ring-1 ring-dt-rule hover:ring-dt-ink2",
+                    "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dt-focus has-[:focus-visible]:outline-offset-2"
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="shipping"
+                    value={method.id}
+                    checked={checked}
+                    onChange={() => {
+                      setSelectedMethod(method.id);
+                      setSelectedCost(method.price);
+                    }}
+                    className="sr-only"
+                  />
+                  <span aria-hidden="true" className={cx("inline-grid place-items-center w-5 h-5 rounded-full ring-2 flex-none", checked ? "ring-dt-ink" : "ring-dt-rule")}>
+                    {checked && <span className="w-2.5 h-2.5 rounded-full bg-dt-ink" />}
+                  </span>
+                  <Truck size={22} aria-hidden="true" className="flex-none text-dt-ink2" />
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-semibold">{method.name} delivery</span>
+                    <span className="block mt-0.5 text-dt-sm text-dt-ink2">{method.duration}</span>
+                  </span>
+                  <span className="font-semibold tabular-nums">Rs {method.price.toLocaleString()}</span>
+                </label>
+              );
+            })}
+          </fieldset>
+        </Panel>
+
+        <div className="flex items-center justify-between gap-4 mt-4 max-[640px]:flex-col-reverse max-[640px]:items-stretch">
+          <Link href="/checkout" className={cx("inline-flex items-center justify-center gap-1.5 min-h-11 text-dt-sm font-medium text-dt-ink2 hover:text-dt-ink rounded-full", focus)}>
+            <ChevronLeft size={16} aria-hidden="true" />
+            Back to information
+          </Link>
+          <Link href="/checkout/payment" className={cx(btn, "!min-h-14 !px-8 !text-base max-[640px]:w-full")}>
+            Continue to payment
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </div>
       </div>
-    </div>
+    </CheckoutShell>
   );
 }

@@ -36,11 +36,10 @@ export default function ProductCarousel({ products, title, icon: Icon }) {
   if (!products || products.length === 0) return null;
 
   return (
-    <section className="py-6 border-t border-gray-200">
-      <div className="flex items-center gap-3 mb-4">
-        {Icon && <Icon className="w-5 h-5 text-gray-700" />}
-        <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
-        <span className="text-sm text-gray-500">({products.length})</span>
+    <section className="pt-20 max-[960px]:pt-14">
+      <div className="flex items-baseline gap-3 mb-8 pr-32 max-[640px]:mb-6">
+        <h2 className="m-0 !font-heading font-normal tracking-[-0.022em] leading-[1.08] text-dt-section text-dt-ink">{title}</h2>
+        <span className="text-dt-sm text-dt-muted tabular-nums">{products.length}</span>
       </div>
 
       <div className="relative group">
@@ -72,11 +71,11 @@ export default function ProductCarousel({ products, title, icon: Icon }) {
 
         <div
           ref={scrollRef}
-          className="flex gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory"
+          className="flex gap-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory pb-4 -mb-4 max-[640px]:gap-2.5"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
           {products.map((product) => (
-            <div key={product.product_id} className="flex-none w-[220px] snap-start">
+            <div key={product.product_id} className="flex-none w-[248px] snap-start max-[640px]:w-[200px]">
               <ProductCard {...product} />
             </div>
           ))}

@@ -10,19 +10,10 @@ import {
   updateLastName,
   updateMunicipality
 } from "@/redux/checkoutSlice";
-import { OrderSummary } from "@/components/orderSummary";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, ChevronLeft } from "lucide-react";
+import CheckoutShell, { Panel, Field, focus } from "@/components/checkout/CheckoutShell";
+import { cx, btn } from "@/components/home/tw";
 import { useRouter } from "next/navigation";
 
 export default function CheckoutPage() {
@@ -60,138 +51,100 @@ export default function CheckoutPage() {
     router.replace("/checkout/shipping");
   };
 
-  return (
-    <div className="min-h-screen bg-black text-white">
-      <div className="container mx-auto px-4 py-8">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col lg:flex-row gap-8">
-          <div className="order-first lg:order-last">
-            <OrderSummary />
-          </div>
-          <div className="flex-1 space-y-8">
-            <nav className="text-sm mb-8">
-              <ol className="flex items-center space-x-2">
-             <div className="w-16 mr-4 ">
-                <Image src="/images/digi.png" alt="logo" width={50} height={30} />
-              </div>
-                <li className="text-white">Information</li>
-                <li>›</li>
-                <li className="text-gray-500">Shipping</li>
-                <li>›</li>
-                <li className="text-gray-500">Payment</li>
-              </ol>
-            </nav>
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">Contact</h2>
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="email">Email Address</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      {...register("email", { required: "Email is required" })}
-                      className={`mt-1 bg-transparent border-gray-700 ${errors.email ? "border-red-500" : ""}`}
-                    />
-                    {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
-                  </div>
-                  <div>
-                    <Label htmlFor="phone">Phone No.</Label>
-                    <Input
-                      id="phone"
-                      type="text"
-                      {...register("phone", {
-                        required: "Phone number is required",
-                        pattern: { value: /^9\d{9}$/, message: "Enter a valid phone number" },
-                      })}
-                      className={`mt-1 bg-transparent border-gray-700 ${errors.phone ? "border-red-500" : ""}`}
-                    />
-                    {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>}
-                  </div>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="newsletter" {...register("newsOptIn")} className="border-white" />
-                  <Label htmlFor="newsletter">Email me with news and offers</Label>
-                </div>
-              </div>
-            </section>
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold">Shipping address</h2>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="country">Country/Region</Label>
-                  <Select defaultValue={checkout.shippingAddress.country}>
-                    <SelectTrigger className="w-full mt-1 bg-transparent border-gray-700">
-                      <SelectValue placeholder="Select country" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="US">Nepal</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="firstName">First name</Label>
-                    <Input
-                      id="firstName"
-                      type="text"
-                      {...register("shippingAddress.firstName")}
-                      className="mt-1 bg-transparent border-gray-700"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="lastName">Last name</Label>
-                    <Input
-                      id="lastName"
-                      type="text"
-                      {...register("shippingAddress.lastName", { required: "Last name is required" })}
-                      className={`mt-1 bg-transparent border-gray-700 ${errors.shippingAddress?.lastName ? "border-red-500" : ""}`}
-                    />
-                    {errors.shippingAddress?.lastName && <p className="text-red-500 text-xs mt-1">{errors.shippingAddress.lastName.message}</p>}
-                  </div>
-                </div>
-                <div>
-                  <Label htmlFor="address">Shipping Address</Label>
-                  <Input
-                    id="address"
-                    type="text"
-                    {...register("shippingAddress.address", { required: "Address is required" })}
-                    className={`mt-1 bg-transparent border-gray-700 ${errors.shippingAddress?.address ? "border-red-500" : ""}`}
-                  />
-                  {errors.shippingAddress?.address && <p className="text-red-500 text-xs mt-1">{errors.shippingAddress.address.message}</p>}
-                </div>
-                <div className="md:grid md:gap-4 md:grid-cols-2">
+  const req = (msg) => ({ required: msg, validate: (v) => (v || "").trim().length > 0 || msg });
 
-                <div>
-                  <Label htmlFor="apartment">Tol/Area/Apartment (optional)</Label>
-                  <Input
-                    id="apartment"
-                    type="text"
-                    {...register("shippingAddress.apartment")}
-                    className="mt-1 bg-transparent border-gray-700"
-                    />
-                </div>
-                  
-                  <div>
-                    <Label htmlFor="city">City</Label>
-                    <Input
-                      id="city"
-                      type="text"
-                      {...register("shippingAddress.city", { required: "City is required" })}
-                      className={`mt-1 bg-transparent border-gray-700 ${errors.shippingAddress?.city ? "border-red-500" : ""}`}
-                      />
-                    {errors.shippingAddress?.city && <p className="text-red-500 text-xs mt-1">{errors.shippingAddress.city.message}</p>}
-                  </div>
-                      </div>
-              </div>
-            </section>
-            <div className="flex justify-end">
-              <Button type="submit" className="bg-white text-black hover:bg-gray-200">
-                Continue to shipping
-              </Button>
-            </div>
+  return (
+    <CheckoutShell step={1} title="Where should we send it?">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+        <Panel title="Contact">
+          <div className="grid grid-cols-2 gap-4 max-[640px]:!flex max-[640px]:flex-col">
+            <Field
+              id="email"
+              label="Email"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              placeholder="you@example.com"
+              field={register("email", {
+                ...req("Enter your email"),
+                pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Enter a valid email, like you@example.com" },
+              })}
+              error={errors.email?.message}
+            />
+            <Field
+              id="phone"
+              label="Phone"
+              type="tel"
+              autoComplete="tel-national"
+              inputMode="numeric"
+              placeholder="98XXXXXXXX"
+              field={register("phone", {
+                ...req("Enter your phone number"),
+                pattern: { value: /^9\d{9}$/, message: "Enter a 10-digit mobile number starting with 9" },
+              })}
+              error={errors.phone?.message}
+            />
           </div>
-        </form>
-      </div>
-    </div>
+          <label className="mt-5 inline-flex items-center gap-3 cursor-pointer text-dt-sm text-dt-ink2">
+            <input type="checkbox" {...register("newsOptIn")} className="w-5 h-5 rounded-md accent-[oklch(17.5%_0.01_255)]" />
+            Email me about new arrivals and offers
+          </label>
+        </Panel>
+
+        <Panel title="Delivery address">
+          <div className="grid grid-cols-2 gap-4 max-[640px]:!flex max-[640px]:flex-col">
+            <Field
+              id="firstName"
+              label="First name"
+              autoComplete="given-name"
+              field={register("shippingAddress.firstName", req("Enter your first name"))}
+              error={errors.shippingAddress?.firstName?.message}
+            />
+            <Field
+              id="lastName"
+              label="Last name"
+              autoComplete="family-name"
+              field={register("shippingAddress.lastName", req("Enter your last name"))}
+              error={errors.shippingAddress?.lastName?.message}
+            />
+            <Field
+              id="address"
+              label="Street address"
+              autoComplete="street-address"
+              placeholder="House number and street"
+              className="col-span-2"
+              field={register("shippingAddress.address", req("Enter your street address"))}
+              error={errors.shippingAddress?.address?.message}
+            />
+            <Field
+              id="apartment"
+              label="Tol, area or apartment"
+              hint="(optional)"
+              autoComplete="address-line2"
+              field={register("shippingAddress.apartment")}
+            />
+            <Field
+              id="city"
+              label="City"
+              autoComplete="address-level2"
+              field={register("shippingAddress.city", req("Enter your city"))}
+              error={errors.shippingAddress?.city?.message}
+            />
+          </div>
+          <p className="m-0 mt-5 text-dt-sm text-dt-muted">Delivering within Nepal.</p>
+        </Panel>
+
+        <div className="flex items-center justify-between gap-4 mt-4 max-[640px]:flex-col-reverse max-[640px]:items-stretch">
+          <Link href="/store" className={cx("inline-flex items-center justify-center gap-1.5 min-h-11 text-dt-sm font-medium text-dt-ink2 hover:text-dt-ink rounded-full", focus)}>
+            <ChevronLeft size={16} aria-hidden="true" />
+            Continue shopping
+          </Link>
+          <button type="submit" className={cx(btn, "!min-h-14 !px-8 !text-base max-[640px]:w-full")}>
+            Continue to shipping
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </div>
+      </form>
+    </CheckoutShell>
   );
 }

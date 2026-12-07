@@ -112,6 +112,7 @@ export default {
   			sm: 'calc(var(--radius) - 4px)'
   		},
 		  keyframes: {
+			heroProgress: { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
 			navDrop: { from: { opacity: "0", transform: "translateY(-6px)" }, to: { opacity: "1", transform: "none" } },
 			navFade: { from: { opacity: "0" } },
 			navSlide: { from: { transform: "translateX(-100%)" } },

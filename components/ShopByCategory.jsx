@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { cx, wrap, section, h2, lede, head, link } from "@/components/home/tw";
+import { cx, wrap, section, h2, lede, head, textLink } from "@/components/home/tw";
 
 // Where the product box sits (it overhangs the tile, so the photo bleeds off the edge) and how the photo aligns in it.
 // const IMG_POS = {
@@ -52,7 +52,7 @@ export default function ShopByCategory() {
             <h2 id="dt-cats-title" className={h2}>Browse Collections</h2>
             <p className={lede}>Find the best tech from our curated collections.</p>
           </div>
-          <Link href="/store" className={link}>Browse the full store</Link>
+          <Link href="/store" className={textLink}>Browse the full store</Link>
         </div>
 
         <ul className="m-0 p-0 list-none grid grid-cols-12 auto-rows-[300px] gap-4 max-[960px]:grid-cols-2 max-[960px]:grid-flow-row-dense max-[960px]:auto-rows-[200px] max-[960px]:gap-3">

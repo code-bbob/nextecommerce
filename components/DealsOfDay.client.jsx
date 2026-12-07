@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Copy } from "lucide-react";
+import { Copy, ShoppingBag } from "lucide-react";
 import customFetch from "@/utils/customFetch";
 import { getCDNImageUrl } from "@/utils/imageUtils";
 import { getCachedData } from "@/utils/apiCache";
@@ -10,9 +10,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { addToCart, sendCartToServer } from "@/redux/cartSlice";
 import { getLocalCart, setLocalCart } from "@/utils/localCart";
 import CartSidebar from "@/components/cartSidebar";
-import SecondBanners from "@/components/secondBanners";
 import ProductName from "@/components/home/ProductName";
-import { cx, wrap, h2, lede, link, btnNight, stage, skel, skelLine, nameText } from "@/components/home/tw";
+import { cx, wrap, h2, lede, btnNight, btnNightPrimary, stage, skel, skelLine, nameText } from "@/components/home/tw";
+import Cta from "@/components/home/Cta";
 
 function simplifyDeals(apiItems = []) {
   return apiItems
@@ -130,12 +130,7 @@ export default function DealsOfDay() {
             </button>
           </div>
 
-          <Link
-            href="/deals"
-            className={cx(link, "self-start text-dt-nightink decoration-dt-nightrule hover:decoration-current focus-visible:outline-dt-focusnight")}
-          >
-            See every deal
-          </Link>
+          <Cta href="/deals" variant="orange" className="self-start">See every deal</Cta>
         </div>
 
         <ul className="col-start-5 col-span-8 m-0 p-0 list-none border-t border-dt-nightrule max-[960px]:w-full">
@@ -184,7 +179,8 @@ export default function DealsOfDay() {
                         <span className="text-dt-accent text-dt-sm font-semibold whitespace-nowrap">You save Rs {formatRs(p.before - p.price)}</span>
                       </>
                     )}
-                    <button type="button" className={btnNight} onClick={(e) => handleAdd(e, p)} disabled={!p.in_stock}>
+                    <button type="button" className={cx(btnNightPrimary, "!min-h-11 !px-5")} onClick={(e) => handleAdd(e, p)} disabled={!p.in_stock}>
+                      {p.in_stock && <ShoppingBag size={16} aria-hidden="true" />}
                       {p.in_stock ? "Add to cart" : "Out of stock"}
                     </button>
                   </div>
@@ -193,8 +189,6 @@ export default function DealsOfDay() {
             </li>
           ))}
         </ul>
-
-        <SecondBanners />
       </div>
     </section>
   );

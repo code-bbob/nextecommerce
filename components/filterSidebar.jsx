@@ -1,204 +1,154 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Slider } from "@/components/ui/slider"
-import { useState, memo } from "react"
-import { X } from "lucide-react"
+import { useEffect, useState, memo } from "react"
+import { Search, Star } from "lucide-react"
+import { cx, btnDark } from "@/components/home/tw"
 
-function FilterSidebar({
-  category,
-  setOrdering,
-  setRating,
-  setMinRating,
-  setMinPrice,
-  setMaxPrice,
-  setBrandName,
-  isSidebarOpen,
-  setIsSidebarOpen,
-}) {
-  const [tempMinRating, setTempMinRating] = useState(0)
-  const [tempMinPrice, setTempMinPrice] = useState("")
-  const [tempMaxPrice, setTempMaxPrice] = useState("")
-  const [tempBrandName, setTempBrandName] = useState("")
-  const [activeFilters, setActiveFilters] = useState(0)
+const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-dt-focus focus-visible:outline-offset-2"
+const fade = "transition-[background-color,color,border-color] duration-200 ease-dt motion-reduce:transition-none"
 
-  const handleOrderChange = (value) => {
-    setOrdering(value)
-  }
+// A toggle chip: pressing the active one clears it.
+function Chip({ active, onClick, children, label }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      aria-label={label}
+      onClick={onClick}
+      className={cx(
+        "inline-flex items-center justify-center gap-1 min-h-10 px-3.5 rounded-full border text-dt-sm font-medium whitespace-nowrap",
+        active
+          ? "bg-dt-black border-dt-black text-dt-onblack"
+          : "bg-dt-white border-dt-rule text-dt-ink hover:border-dt-ink",
+        fade,
+        focus
+      )}
+    >
+      {children}
+    </button>
+  )
+}
 
-  const handleRatingChange = (value) => {
-    setRating(value)
-  }
+function Group({ title, children }) {
+  return (
+    <fieldset className="m-0 p-0 border-0 py-6 first:pt-0 [&+&]:border-t [&+&]:border-dt-rule">
+      <legend className="float-left w-full mb-3 p-0 text-dt-sm font-semibold text-dt-ink">{title}</legend>
+      <div className="clear-left">{children}</div>
+    </fieldset>
+  )
+}
 
-  const handleSlideRatingChange = (value) => {
-    setTempMinRating(value[0])
-    setMinRating(value[0])
-    updateActiveFilters()
-  }
+const inputCls = cx(
+  "w-full min-w-0 h-11 rounded-full border border-dt-rule bg-dt-white text-dt-ink text-base placeholder:text-dt-muted",
+  "transition-[border-color,box-shadow] duration-200 ease-dt hover:border-dt-muted",
+  "focus:outline-none focus:border-dt-ink focus:shadow-dt-ring"
+)
 
-  const applyFilters = () => {
-    setMinRating(tempMinRating)
-    setMinPrice(Number(tempMinPrice) || "")
-    setMaxPrice(Number(tempMaxPrice) || "")
-    updateActiveFilters()
-  }
+/**
+ * The listing filters. Controlled: the values come from ProductPageLayout, so the panel,
+ * the active-filter chips and the mobile drawer always agree.
+ */
+function FilterSidebar({ values, setOrdering, setRating, setMinRating, setMinPrice, setMaxPrice, setBrandName, onReset }) {
+  const { ordering = "", rating = "", minRating = "", minPrice = "", maxPrice = "", brandName = "" } = values || {}
 
-  const handleBrandFilter = (e, brandName) => {
+  // Drafts for typed fields; they follow the applied values when those change elsewhere (a chip removed, a reset)
+  const [draftMin, setDraftMin] = useState(minPrice)
+  const [draftMax, setDraftMax] = useState(maxPrice)
+  const [draftBrand, setDraftBrand] = useState(brandName)
+  useEffect(() => setDraftMin(minPrice), [minPrice])
+  useEffect(() => setDraftMax(maxPrice), [maxPrice])
+  useEffect(() => setDraftBrand(brandName), [brandName])
+
+  const applyPrice = (e) => {
     e.preventDefault()
-    setBrandName(brandName)
-    updateActiveFilters()
+    const min = Number(draftMin) || ""
+    const max = Number(draftMax) || ""
+    if (min !== (Number(minPrice) || "")) setMinPrice(min)
+    if (max !== (Number(maxPrice) || "")) setMaxPrice(max)
   }
 
-  const updateActiveFilters = () => {
-    let count = 0
-    if (tempMinRating > 0) count++
-    if (tempMinPrice) count++
-    if (tempMaxPrice) count++
-    if (tempBrandName) count++
-    setActiveFilters(count)
+  const applyBrand = (e) => {
+    e.preventDefault()
+    const b = draftBrand.trim()
+    if (b !== brandName) setBrandName(b)
   }
 
-  const resetFilters = () => {
-    setOrdering("")
-    setRating("")
-    setMinRating("")
-    setMinPrice("")
-    setMaxPrice("")
-    setBrandName("")
-    setTempMinRating(0)
-    setTempMinPrice("")
-    setTempMaxPrice("")
-    setTempBrandName("")
-    setActiveFilters(0)
-  }
+  const hasAny = ordering || rating || minRating || minPrice || maxPrice || brandName
 
   return (
-    <div className="w-full  bg-transparent text-foreground">
-      {/* Filter Groups */}
-      <div className="space-y-6">
-        {/* Sorting Section */}
-        <div className="space-y-2">
-          <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Sorting</h3>
-
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-muted-foreground">Price</label>
-            <Select onValueChange={handleOrderChange}>
-              <SelectTrigger className="w-full bg-white border border-border/10 text-foreground focus:ring-foreground/20 focus:border-foreground/30 rounded-lg hover:bg-slate-50 transition-colors text-sm h-9">
-                <SelectValue placeholder="Sort by price" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="price">Low to High</SelectItem>
-                <SelectItem value="-price">High to Low</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-muted-foreground">Rating</label>
-            <Select onValueChange={handleRatingChange}>
-              <SelectTrigger className="w-full bg-white border border-border/10 text-foreground focus:ring-foreground/20 focus:border-foreground/30 rounded-lg hover:bg-slate-50 transition-colors text-sm h-9">
-                <SelectValue placeholder="Sort by rating" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="rating">Low to High</SelectItem>
-                <SelectItem value="-rating">High to Low</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+    <div className="w-full text-dt-ink">
+      <Group title="Sort by price">
+        <div className="flex flex-wrap gap-2">
+          <Chip active={ordering === "price"} onClick={() => setOrdering(ordering === "price" ? "" : "price")}>Low to high</Chip>
+          <Chip active={ordering === "-price"} onClick={() => setOrdering(ordering === "-price" ? "" : "-price")}>High to low</Chip>
         </div>
+      </Group>
 
-        {/* Divider */}
-        {/* <div className="h-px bg-gray-200"></div> */}
+      <Group title="Sort by rating">
+        <div className="flex flex-wrap gap-2">
+          <Chip active={rating === "-rating"} onClick={() => setRating(rating === "-rating" ? "" : "-rating")}>Highest first</Chip>
+          <Chip active={rating === "rating"} onClick={() => setRating(rating === "rating" ? "" : "rating")}>Lowest first</Chip>
+        </div>
+      </Group>
 
-        {/* Filtering Section */}
-        <div className="space-y-2">
-          <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Filters</h3>
-
-          {/* Rating Filter */}
-          <div className="space-y-3 bg-slate-50/50 py-4 rounded-lg border border-border/5">
-            <div className="flex justify-between items-center">
-              <label className="text-xs font-semibold text-foreground">Min Rating</label>
-              <span className="text-xs font-bold text-foreground bg-white border border-border/10 px-2.5 py-1 rounded-md">{tempMinRating}★</span>
-            </div>
-            <Slider
-              defaultValue={[0]}
-              max={5}
-              step={1}
-              onValueChange={handleSlideRatingChange}
-              className="text-foreground"
-            />
-            <div className="flex justify-between text-xs text-muted-foreground font-medium">
-              <span>0★</span>
-              <span>5★</span>
-            </div>
+      <Group title="Price range">
+        <form onSubmit={applyPrice} className="flex flex-col gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+            <label className="relative">
+              <span className="sr-only">Minimum price in rupees</span>
+              <span aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-dt-muted text-dt-sm">Rs</span>
+              <input type="number" inputMode="numeric" min="0" value={draftMin} placeholder="Min" onChange={(e) => setDraftMin(e.target.value)} className={cx(inputCls, "pl-10 pr-3")} />
+            </label>
+            <span aria-hidden="true" className="text-dt-muted">–</span>
+            <label className="relative">
+              <span className="sr-only">Maximum price in rupees</span>
+              <span aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-dt-muted text-dt-sm">Rs</span>
+              <input type="number" inputMode="numeric" min="0" value={draftMax} placeholder="Max" onChange={(e) => setDraftMax(e.target.value)} className={cx(inputCls, "pl-10 pr-3")} />
+            </label>
           </div>
+          <button type="submit" className={cx(btnDark, "w-full !min-h-11")}>Apply price</button>
+        </form>
+      </Group>
 
-          {/* Price Filter */}
-          <div className="space-y-3 bg-slate-50/50 py-4 rounded-lg border border-border/5">
-            <label className="text-xs font-semibold text-foreground block">Price Range</label>
-            <div className="flex gap-2">
-              <div className="flex-1">
-                <input
-                  type="number"
-                  value={tempMinPrice}
-                  placeholder="Min"
-                  className="w-full rounded-lg border border-border/10 bg-white text-foreground px-3 py-2 focus:ring-2 focus:ring-foreground/10 focus:border-foreground/30 transition-all duration-200 placeholder:text-muted-foreground/50 text-xs font-medium"
-                  onChange={(e) => setTempMinPrice(e.target.value)}
-                />
-              </div>
-              <div className="flex-1">
-                <input
-                  type="number"
-                  value={tempMaxPrice}
-                  placeholder="Max"
-                  className="w-full rounded-lg border border-border/10 bg-white text-foreground px-3 py-2 focus:ring-2 focus:ring-foreground/10 focus:border-foreground/30 transition-all duration-200 placeholder:text-muted-foreground/50 text-xs font-medium"
-                  onChange={(e) => setTempMaxPrice(e.target.value)}
-                />
-              </div>
-            </div>
-            <Button
-              className="bg-foreground hover:bg-foreground/85 text-background w-full transition-all duration-200 shadow-sm hover:shadow-md rounded-lg text-xs font-bold h-9"
-              onClick={applyFilters}
+      <Group title="Minimum rating">
+        <div className="flex flex-wrap gap-2">
+          <Chip active={!minRating} onClick={() => minRating && setMinRating("")}>Any</Chip>
+          {[4, 3, 2, 1].map((n) => (
+            <Chip
+              key={n}
+              active={Number(minRating) === n}
+              onClick={() => setMinRating(Number(minRating) === n ? "" : n)}
+              label={`${n} stars and up`}
             >
-              Apply Price
-            </Button>
-          </div>
-
-          {/* Brand Filter */}
-          <div className="space-y-3 bg-slate-50/50 py-4 rounded-lg border border-border/5">
-            <label className="text-xs font-semibold text-foreground block">Brand</label>
-            <form className="flex gap-2" onSubmit={(e) => handleBrandFilter(e, tempBrandName)}>
-              <input
-                type="text"
-                value={tempBrandName}
-                placeholder="Search brand..."
-                className="flex-1 rounded-lg border border-border/10 bg-white text-foreground px-3 py-2 focus:ring-2 focus:ring-foreground/10 focus:border-foreground/30 transition-all duration-200 placeholder:text-muted-foreground/50 text-xs font-medium"
-                onChange={(e) => setTempBrandName(e.target.value)}
-              />
-              <Button
-                type="submit"
-                className="bg-foreground hover:bg-foreground/85 text-background transition-all duration-200 shadow-sm hover:shadow-md rounded-lg font-bold text-xs px-3 h-9"
-              >
-                Go
-              </Button>
-            </form>
-          </div>
+              <Star size={13} aria-hidden="true" className="fill-dt-orange text-dt-orange" />
+              {n}+
+            </Chip>
+          ))}
         </div>
+      </Group>
 
-        {/* Divider */}
-        <div className="h-px bg-gradient-to-r from-border/20 to-transparent"></div>
+      <Group title="Brand">
+        <form onSubmit={applyBrand} className="flex gap-2">
+          <label className="relative flex-1 min-w-0">
+            <span className="sr-only">Brand name</span>
+            <Search size={16} aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-dt-muted" />
+            <input type="text" value={draftBrand} placeholder="e.g. Lenovo" onChange={(e) => setDraftBrand(e.target.value)} className={cx(inputCls, "pl-10 pr-4")} />
+          </label>
+          <button type="submit" className={cx(btnDark, "!min-h-11 !px-5")}>Go</button>
+        </form>
+      </Group>
 
-        {/* Reset Section */}
-        <Button
-          className="w-full bg-white hover:bg-red-50 text-foreground border border-border/10 hover:border-red-200 hover:text-red-600 transition-all duration-200 shadow-sm hover:shadow-md rounded-lg font-semibold text-xs h-9"
-          onClick={resetFilters}
-          variant="outline"
-        >
-          <X className="w-4 h-4 mr-2" />
-          Clear All Filters
-        </Button>
-      </div>
+      {hasAny && (
+        <div className="pt-6 border-t border-dt-rule">
+          <button
+            type="button"
+            onClick={onReset}
+            className={cx("w-full min-h-11 rounded-full text-dt-sm font-semibold text-dt-ink underline decoration-dt-rule underline-offset-[0.35em] hover:decoration-current", focus)}
+          >
+            Clear all filters
+          </button>
+        </div>
+      )}
     </div>
   )
 }

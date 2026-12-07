@@ -9,6 +9,7 @@ import AddToCart from "@/components/home/AddToCart";
 import useAddToCart from "@/components/home/useAddToCart";
 import CartSidebar from "@/components/cartSidebar";
 import { cx, wrap, section, head, h2, link, meta, price, was, stage, skel, skelLine, card, cardHoverStage, cardActions, nameText } from "@/components/home/tw";
+import Cta from "@/components/home/Cta";
 
 const plateCls = "flex flex-col gap-4 h-full p-6 max-[960px]:p-4 max-[960px]:gap-3";
 
@@ -46,7 +47,7 @@ export default function LaptopGrid() {
       <div className={wrap}>
         <div className={head}>
           <h2 id="dt-laptops-title" className={h2}>Top selling laptops</h2>
-          <Link href="/laptop" className={link}>All laptops</Link>
+          <Cta href="/laptop" variant="link">All laptops</Cta>
         </div>
 
         <FirstBanners />
@@ -96,7 +97,7 @@ export default function LaptopGrid() {
                       </div>
                     </div>
                     <div className={cx(cardActions, "mt-auto")}>
-                      <AddToCart product={cartProduct} onAdd={add} quiet className="w-full" />
+                      <AddToCart product={cartProduct} onAdd={add} className="w-full" />
                     </div>
                   </article>
                 </li>

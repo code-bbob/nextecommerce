@@ -2,8 +2,10 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { getCDNImageUrl } from "@/utils/imageUtils";
 import { cx, wrap, section, head, h2, link, heading, frame } from "@/components/home/tw";
+import Cta from "@/components/home/Cta";
 
 // Plain-text excerpt from the post's HTML, cut at a word boundary.
 function excerpt(html = "", words = 32, title = "") {
@@ -59,7 +61,7 @@ export default function BlogSlider() {
       <div className={wrap}>
         <div className={head}>
           <h2 id="dt-journal-title" className={h2}>Latest blogs</h2>
-          <Link href="/blog" className={link}>See all posts</Link>
+          <Cta href="/blog" variant="link">See all posts</Cta>
         </div>
 
         <div className="grid grid-cols-12 gap-x-8 items-start max-[640px]:gap-x-4 max-[960px]:!flex max-[960px]:flex-col max-[960px]:gap-10">
@@ -77,7 +79,15 @@ export default function BlogSlider() {
             )}
             <h3 className={cx(heading, "text-dt-title max-w-[30ch]", hoverTitle)}>{lead.title}</h3>
             <p className="m-0 text-dt-ink2 max-w-[60ch] text-pretty">{excerpt(lead.content, 32, lead.title)}</p>
-            {lead.date && <time dateTime={lead.date} className="text-dt-muted text-dt-sm">{formatDate(lead.date)}</time>}
+            <span className="flex items-center gap-5">
+              <span className="group/cta inline-flex items-center gap-2 min-h-12 pl-6 pr-1.5 rounded-full bg-dt-black text-dt-onblack text-dt-sm font-semibold transition-colors duration-200 ease-dt group-hover:bg-dt-orange group-hover:text-dt-ink motion-reduce:transition-none">
+                Read the story
+                <span aria-hidden="true" className="inline-grid place-items-center w-9 h-9 rounded-full bg-dt-orange text-dt-ink transition-[transform,background-color,color] duration-200 ease-dt group-hover:translate-x-0.5 group-hover:bg-dt-black group-hover:text-dt-orange motion-reduce:transition-none">
+                  <ArrowRight size={16} strokeWidth={2.25} />
+                </span>
+              </span>
+              {lead.date && <time dateTime={lead.date} className="text-dt-muted text-dt-sm">{formatDate(lead.date)}</time>}
+            </span>
           </Link>
 
           <ul className="col-start-8 col-span-5 m-0 p-0 list-none border-t border-dt-ink max-[960px]:w-full">

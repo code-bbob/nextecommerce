@@ -64,25 +64,25 @@ export default function ProductCard(product) {
       href={`/product/${product.product_id}`}
       prefetch
       onMouseEnter={() => router.prefetch(`/product/${product.product_id}`)}
-      className="flex flex-col bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-xl hover:border-gray-300 relative group h-full shadow-sm cursor-pointer transition-all duration-300"
+      className="group relative flex flex-col h-full p-3 rounded-[20px] bg-dt-white ring-1 ring-[oklch(17.5%_0.01_255/0.06)] font-albert text-dt-ink transition-[box-shadow,transform] duration-200 ease-dt hover:-translate-y-0.5 hover:shadow-dt-nav focus-visible:outline focus-visible:outline-2 focus-visible:outline-dt-focus focus-visible:outline-offset-2 motion-reduce:transition-none"
     >
       {/* Deal Badge */}
       {product.deal && (
-        <div className="absolute top-2 left-2 z-20">
-          <span className="inline-block text-white font-bold px-3 py-1 text-xs rounded-full bg-red-600 shadow-lg">
+        <div className="absolute top-5 left-5 z-20">
+          <span className="inline-block px-2.5 py-1 rounded-full bg-dt-orange text-dt-ink text-xs font-bold leading-none">
             Sale
           </span>
         </div>
       )}
 
       {/* Image Container */}
-      <div className="relative h-48 overflow-hidden bg-gray-50">
+      <div className="relative aspect-square rounded-2xl overflow-hidden bg-dt-paper2">
         <Image
           src={displayImage}
           alt={displayName}
           fill
           style={{ objectFit: 'contain' }}
-          className="group-hover:scale-105 transition-transform duration-300"
+          className="p-[10%] mix-blend-multiply transition-transform [transition-duration:420ms] ease-dt group-hover:scale-[1.04] motion-reduce:transition-none"
           sizes="(max-width: 640px) 100px, (max-width: 1024px) 150px, 200px"
           loading="lazy"
           quality={80}
@@ -90,9 +90,9 @@ export default function ProductCard(product) {
       </div>
 
       {/* Content Container */}
-      <div className="p-3 flex flex-col flex-grow">
+      <div className="px-1 pt-4 flex flex-col flex-grow">
         {/* Product Title */}
-        <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 mb-2 leading-snug min-h-[40px]">
+        <h3 className="m-0 mb-1.5 !font-albert font-normal text-[0.9375rem] leading-[1.4] line-clamp-2 min-h-[2.8em]">
           {displayName}
         </h3>
 
@@ -104,28 +104,28 @@ export default function ProductCard(product) {
                 <span
                   key={i}
                   className={`text-sm ${
-                    i < Math.floor(rating) ? 'text-yellow-400' : 'text-gray-300'
+                    i < Math.floor(rating) ? 'text-dt-orange' : 'text-dt-paper3'
                   }`}
                 >
                   ★
                 </span>
               ))}
             </div>
-            <span className="text-xs font-medium text-gray-700 ml-1">
+            <span className="text-xs font-medium text-dt-ink2 ml-1 tabular-nums">
               {rating.toFixed(1)}
             </span>
           </div>
         )}
 
         {/* Price Section */}
-        <div className="mb-3 pb-3 border-b border-gray-100">
-          <div className="flex items-baseline gap-2">
+        <div className="mt-auto pt-2 mb-3">
+          <div className="flex flex-wrap-reverse items-baseline gap-x-2">
             {oldPrice && oldPrice > displayPrice && (
-              <div className="text-xs line-through text-gray-500 font-medium">
+              <div className="text-dt-sm line-through text-dt-muted tabular-nums">
                 Rs {oldPrice.toLocaleString()}
               </div>
             )}
-            <div className="text-lg font-bold text-gray-900">
+            <div className="text-dt-lg font-semibold tabular-nums">
               Rs {displayPrice.toLocaleString()}
             </div>
           </div>
@@ -136,10 +136,10 @@ export default function ProductCard(product) {
           size="sm"
           onClick={handleAddToCart}
           disabled={!product.in_stock}
-          className="text-sm bg-gray-900 hover:bg-gray-800 text-white w-full py-2.5 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 font-semibold mt-auto disabled:bg-gray-400 disabled:cursor-not-allowed"
+          className="w-full min-h-11 rounded-full bg-dt-black text-dt-onblack text-dt-sm font-semibold hover:bg-dt-orange hover:text-dt-ink transition-colors duration-200 disabled:bg-dt-paper2 disabled:text-dt-muted disabled:cursor-not-allowed"
         >
-          <ShoppingCart className="mr-2 h-4 w-4" />
-          {product.in_stock ? 'Add to Cart' : 'Out of Stock'}
+          {product.in_stock && <ShoppingCart className="mr-2 h-4 w-4" aria-hidden="true" />}
+          {product.in_stock ? 'Add to cart' : 'Out of stock'}
         </Button>
       </div>
     </Link>

@@ -11,6 +11,7 @@ import AddToCart from "@/components/home/AddToCart";
 import useAddToCart from "@/components/home/useAddToCart";
 import CartSidebar from "@/components/cartSidebar";
 import { cx, wrap, section, head, h2, link, iconBtn, meta, price, stage, skel, skelLine, card, cardHoverStage, cardActions, nameText } from "@/components/home/tw";
+import Cta from "@/components/home/Cta";
 
 const itemCls = "flex flex-col gap-2 h-full";
 
@@ -83,7 +84,7 @@ export default function MinimalProductGrid() {
         <div className={head}>
           <h2 id="dt-trending-title" className={h2}>Trending now</h2>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href="/store" className={link}>Shop all</Link>
+            <Cta href="/store" variant="link">Shop all</Cta>
             <div className="flex gap-2 max-[960px]:hidden">
               <button type="button" className={iconBtn} onClick={() => scrollByPage(-1)} disabled={edges.start} aria-label="Scroll trending products back">
                 <ChevronLeft size={20} aria-hidden="true" />
@@ -126,7 +127,7 @@ export default function MinimalProductGrid() {
                     {p.before > p.price && <span className={meta}>Save Rs {formatRs(p.before - p.price)}</span>}
                   </div>
                   <div className={cx(cardActions, "mt-auto")}>
-                    <AddToCart product={p} onAdd={add} quiet className="w-full" />
+                    <AddToCart product={p} onAdd={add} className="w-full" />
                   </div>
                 </article>
               )}

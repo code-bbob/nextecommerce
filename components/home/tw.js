@@ -27,24 +27,63 @@ export const nameText = "!font-albert font-normal tracking-normal text-dt-md";
 // Controls
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-dt-focus focus-visible:outline-offset-[3px]";
 const motion = "transition-[background-color,color,border-color,transform] duration-200 ease-dt motion-reduce:transition-none";
-export const btn = cx(
-  "inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-full border border-dt-ink bg-dt-ink text-dt-paper",
-  "font-albert text-dt-sm font-semibold leading-none whitespace-nowrap cursor-pointer",
-  "hover:bg-dt-ink2 hover:border-dt-ink2 active:translate-y-px",
-  "disabled:opacity-[0.55] disabled:cursor-not-allowed disabled:translate-y-0",
+// Buttons share the navbar's language: black pills and Digitech orange, an arrow chip that slides on hover.
+const pillBase = cx(
+  "group/cta relative inline-flex items-center justify-center gap-2 min-h-12 rounded-full border font-albert text-dt-sm font-semibold leading-none whitespace-nowrap cursor-pointer select-none",
+  "active:translate-y-px disabled:cursor-not-allowed disabled:translate-y-0 disabled:shadow-none",
   focusRing,
-  motion
+  motion,
+  "[transition-property:background-color,color,border-color,box-shadow,transform]"
 );
-export const btnQuiet = cx(btn, "!bg-transparent !text-dt-ink !border-dt-rule hover:!bg-dt-paper2 hover:!border-dt-ink2");
+// Primary: orange, the one colour on the page that means "go"
+export const btn = cx(
+  pillBase,
+  "pl-6 pr-6 bg-dt-orange border-dt-orange text-dt-ink shadow-[0_10px_24px_-12px_oklch(71%_0.17_55/0.9)]",
+  "hover:bg-dt-orange2 hover:border-dt-orange2 hover:shadow-[0_14px_28px_-12px_oklch(71%_0.17_55/1)] hover:-translate-y-px",
+  "disabled:bg-dt-paper3 disabled:border-dt-paper3 disabled:text-dt-muted"
+);
+// Secondary: black, turns orange on hover
+export const btnDark = cx(
+  pillBase,
+  "px-6 bg-dt-black border-dt-black text-dt-onblack shadow-[0_10px_24px_-14px_oklch(15%_0.006_255/0.8)]",
+  "hover:bg-dt-orange hover:border-dt-orange hover:text-dt-ink hover:-translate-y-px",
+  "disabled:bg-dt-paper3 disabled:border-dt-paper3 disabled:text-dt-muted"
+);
+// Tertiary: outlined, fills black on hover
+export const btnQuiet = cx(
+  pillBase,
+  "px-6 bg-dt-white border-[oklch(17.5%_0.01_255/0.8)] text-dt-ink",
+  "hover:bg-dt-black hover:border-dt-black hover:text-dt-onblack",
+  "disabled:bg-transparent disabled:border-dt-rule disabled:text-dt-muted"
+);
+// On the night band
 export const btnNight = cx(
+  pillBase,
+  "px-6 bg-transparent border-dt-nightrule text-dt-nightink hover:bg-dt-nightink hover:text-dt-night hover:border-dt-nightink focus-visible:outline-dt-focusnight",
+  "disabled:text-dt-nightmuted disabled:border-dt-nightrule disabled:bg-transparent"
+);
+export const btnNightPrimary = cx(
   btn,
-  "!bg-transparent !text-dt-nightink !border-dt-nightrule hover:!bg-dt-night2 hover:!border-dt-nightmuted focus-visible:outline-dt-focusnight"
+  "focus-visible:outline-dt-focusnight disabled:!bg-transparent disabled:!border-dt-nightrule disabled:!text-dt-nightmuted"
 );
 export const btnCard = "!min-h-11 !px-4";
-export const link = cx(
+// A plain underlined text link (the category section keeps this quieter style)
+export const textLink = cx(
   "inline-flex items-center min-h-11 text-dt-sm font-semibold whitespace-nowrap underline decoration-dt-rule decoration-1 underline-offset-[0.35em]",
   "hover:decoration-current transition-[text-decoration-color] duration-200 ease-dt motion-reduce:transition-none",
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-dt-focus focus-visible:outline-offset-2 focus-visible:rounded-sm"
+);
+// The arrow chip inside a CTA
+export const ctaChip = cx(
+  "inline-grid place-items-center w-8 h-8 -mr-3 rounded-full flex-none",
+  "transition-transform duration-200 ease-dt group-hover/cta:translate-x-0.5 motion-reduce:transition-none"
+);
+// Section links ("Shop all products"): a small outlined pill with an orange chip
+export const link = cx(
+  "group/cta inline-flex items-center gap-2 min-h-11 pl-4 pr-1.5 rounded-full border border-dt-rule bg-dt-white text-dt-ink text-dt-sm font-semibold whitespace-nowrap",
+  "hover:border-dt-black hover:bg-dt-black hover:text-dt-onblack",
+  "transition-[background-color,color,border-color] duration-200 ease-dt motion-reduce:transition-none",
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-dt-focus focus-visible:outline-offset-2"
 );
 export const iconBtn = cx(
   "inline-grid place-items-center w-11 h-11 rounded-full border border-dt-rule bg-dt-paper text-dt-ink cursor-pointer",
