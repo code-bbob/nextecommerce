@@ -2,13 +2,22 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useNavigationProgress } from "@/hooks/useNavigationProgress";
 import { getCDNImageUrl } from "@/utils/imageUtils";
+import FirstBanners from "@/components/firstBanners";
+import ProductName from "@/components/home/ProductName";
+import AddToCart from "@/components/home/AddToCart";
+import useAddToCart from "@/components/home/useAddToCart";
+import CartSidebar from "@/components/cartSidebar";
+import { cx, wrap, section, head, h2, link, meta, price, was, stage, skel, skelLine, card, cardHoverStage, cardActions, nameText } from "@/components/home/tw";
+
+const plateCls = "flex flex-col gap-4 h-full p-6 max-[960px]:p-4 max-[960px]:gap-3";
+
+const formatRs = (n) => Number(n || 0).toLocaleString();
 
 export default function LaptopGrid() {
   const [products, setProducts] = useState([]);
-  const [isMobile, setIsMobile] = useState(false);
-  const router = useNavigationProgress();
+  const [loading, setLoading] = useState(true);
+  const { add, cartOpen, setCartOpen } = useAddToCart();
 
   useEffect(() => {
     async function fetchLaptops() {
@@ -21,148 +30,82 @@ export default function LaptopGrid() {
         setProducts(data.results.slice(0, 9) || []);
       } catch (error) {
         console.error(error);
+      } finally {
+        setLoading(false);
       }
     }
 
     fetchLaptops();
-
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 1024);
-    };
-
-    handleResize(); // Set on initial load
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Mobile shows only 8, desktop shows 9
-  const displayedProducts = isMobile ? products.slice(0, 8) : products;
+  // Eight plates: four across on desktop, two across on a phone, no orphan on either.
+  const displayedProducts = loading ? Array.from({ length: 8 }) : products.slice(0, 8);
 
   return (
-    <section className="py-3">
-      <div className="">
-        <h2 className="text-xl font-bold mt-4 mb-4 text-center text-foreground">TOP SELLING LAPTOPS</h2>
-
-        <div className="grid grid-cols-2 lg:grid-cols-3">
-          {displayedProducts.map((product) => (
-            <div
-              key={product.product_id}
-              //if is mobile, add margin1 using tailwind css
-              className={`${
-                isMobile ? "m-1" : "m-0 "
-              } border border-border bg-card/80 backdrop-blur-sm text-foreground hover:shadow-modern transition-all duration-300 transform hover:scale-[1.03] relative cursor-pointer`}
-              onClick={() => router.push(`/product/${product.product_id}`)}
-              >
-              {/* MOBILE LAYOUT */}
-              <div className="block lg:hidden">
-                {product.images?.[0]?.image ? (
-                  <div className="relative w-full h-40 bg-background">
-                    <Image
-                      src={getCDNImageUrl(product.images[0].image)}
-                      alt={product.name}
-                      fill
-                      className="object-contain"
-                      sizes="(max-width: 1024px) 100vw, 50vw"
-                    />
-                  </div>
-                ) : (
-                  <div className="h-40 w-full bg-muted flex items-center justify-center">
-                    <span className="text-muted-foreground">No image</span>
-                  </div>
-                )}
-
-                <div className="p-4">
-                  {product.is_new && (
-                    <span className="bg-primary text-primary-foreground text-xs px-2 py-1 rounded w-fit mb-2 inline-block">NEW</span>
-                  )}
-                  <h3 className="font-medium text-base mb-2 line-clamp-2">
-                    {product.name || "Product Name"}
-                  </h3>
-                  <div className="flex text-primary mb-3">
-                    {[...Array(5)].map((_, i) => (
-                      <svg key={i} className="w-4 h-4 fill-current" viewBox="0 0 20 20">
-                        <path d="M10 15.27L16.18 19l-1.64-7.03L20 7.24l-7.19-.61L10 0 7.19 6.63 0 7.24l5.46 4.73L3.82 19z" />
-                      </svg>
-                    ))}
-                    <span className="text-muted-foreground text-xs ml-1">
-                      ({product.rating_count || Math.floor(Math.random() * 5) + 1})
-                    </span>
-                  </div>
-                  <div className="text-xl font-bold">
-                    RS {product.price?.toLocaleString() || "99,999.00"}
-                  </div>
-                  {product.old_price && product.old_price > product.price && (
-                    <div className="text-muted-foreground line-through text-sm">
-                      RS {product.old_price?.toLocaleString() || "109,999.00"}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* DESKTOP LAYOUT */}
-              <div className="hidden lg:block p-4">
-                <div className="flex">
-                  <div className="w-1/2 flex items-center justify-center pr-2">
-                    {product.images?.[0]?.image ? (
-                      <div className="relative h-40 w-40">
-                        <Image
-                          src={getCDNImageUrl(product.images[0].image)}
-                          alt={product.name}
-                          fill
-                          style={{ objectFit: "contain" }}
-                          sizes="160px"
-                        />
-                      </div>
-                    ) : (
-                      <div className="h-40 w-40 bg-muted flex items-center justify-center rounded">
-                        <span className="text-muted-foreground">No image</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="w-1/2 flex flex-col h-full">
-                    {product.is_new && (
-                      <span className="bg-primary text-primary-foreground text-xs px-2 py-1 rounded w-fit mb-2">NEW</span>
-                    )}
-                    <h3 className="font-medium text-base mb-2 line-clamp-2">
-                      {product.name || "Product Name"}
-                    </h3>
-                    <div className="flex text-primary mb-3">
-                      {[...Array(5)].map((_, i) => (
-                        <svg key={i} className="w-4 h-4 fill-current" viewBox="0 0 20 20">
-                          <path d="M10 15.27L16.18 19l-1.64-7.03L20 7.24l-7.19-.61L10 0 7.19 6.63 0 7.24l5.46 4.73L3.82 19z" />
-                        </svg>
-                      ))}
-                      <span className="text-muted-foreground text-xs ml-1">
-                        ({product.rating_count || Math.floor(Math.random() * 5) + 1})
-                      </span>
-                    </div>
-                    <div className="mt-auto">
-                      <div className="text-xl font-bold">
-                        RS {product.price?.toLocaleString() || "99,999.00"}
-                      </div>
-                      {product.old_price && product.old_price > product.price && (
-                        <div className="text-muted-foreground line-through text-sm">
-                          RS {product.old_price?.toLocaleString() || "109,999.00"}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Discount Badge */}
-              {product.old_price && product.old_price > product.price && (
-                <div className="absolute hidden md:block bottom-4 right-4">
-                  <div className="bg-primary text-primary-foreground text-xs font-semibold py-1 px-2 rounded">
-                    SAVE {Math.round(((product.old_price - product.price) / product.old_price) * 100)}%
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
+    <section className={section} aria-labelledby="dt-laptops-title">
+      <div className={wrap}>
+        <div className={head}>
+          <h2 id="dt-laptops-title" className={h2}>Top selling laptops</h2>
+          <Link href="/laptop" className={link}>All laptops</Link>
         </div>
+
+        <FirstBanners />
+
+        {(loading || displayedProducts.length > 0) && (
+          <ul className="m-0 p-0 list-none grid grid-cols-4 border-t border-l border-dt-rule max-[960px]:grid-cols-2">
+            {displayedProducts.map((product, i) => {
+              if (!product) {
+                return (
+                  <li key={i} aria-hidden="true" className="border-r border-b border-dt-rule">
+                    <div className={plateCls}>
+                      <div className={cx(stage, "aspect-[5/4]")} />
+                      <div className={cx(skel, skelLine)} />
+                    </div>
+                  </li>
+                );
+              }
+              const saving =
+                product.old_price && product.old_price > product.price
+                  ? Math.round(((product.old_price - product.price) / product.old_price) * 100)
+                  : 0;
+              const image = product.images?.[0]?.image ? getCDNImageUrl(product.images[0].image) : "";
+              const cartProduct = { id: product.product_id, name: product.name, price: Number(product.price || 0), image, in_stock: Boolean(product.in_stock) };
+              return (
+                <li key={product.product_id} className="border-r border-b border-dt-rule">
+                  <article className={cx(card, plateCls)}>
+                    <div className={cx(stage, cardHoverStage, "aspect-[5/4]")}>
+                      {image ? (
+                        <Image
+                          src={image}
+                          alt=""
+                          fill
+                          sizes="(min-width: 1536px) 340px, (min-width: 960px) 24vw, 50vw"
+                        />
+                      ) : null}
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <ProductName name={product.name || "Product Name"} max={96} href={`/product/${product.product_id}`} className={cx(nameText, "leading-[1.4] min-h-[4.2em]")} />
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <span className={cx(price, "text-dt-lg")}>Rs {formatRs(product.price)}</span>
+                        {saving > 0 && (
+                          <>
+                            <span className={was}>Rs {formatRs(product.old_price)}</span>
+                            <span className={meta}>Save {saving}%</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <div className={cx(cardActions, "mt-auto")}>
+                      <AddToCart product={cartProduct} onAdd={add} quiet className="w-full" />
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
+      <CartSidebar isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     </section>
   );
 }

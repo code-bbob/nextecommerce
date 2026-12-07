@@ -112,8 +112,8 @@ export default function CartSidebar({ isOpen, onClose }) {
 
       <div
         ref={sidebarRef}
-        className={`fixed top-0 right-0 w-80 md:w-96 h-screen bg-white dark:bg-slate-950 text-foreground shadow-2xl border-l border-slate-200 dark:border-slate-800 transform transition-transform duration-300 z-50 flex flex-col
-          ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed top-0 right-0 w-80 md:w-96 h-screen bg-white dark:bg-slate-950 text-foreground border-l border-slate-200 dark:border-slate-800 transform transition-transform duration-300 z-50 flex flex-col
+          ${isOpen ? "translate-x-0 shadow-2xl" : "translate-x-full shadow-none"}`}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-slate-800">
@@ -133,7 +133,7 @@ export default function CartSidebar({ isOpen, onClose }) {
               <div className="flex flex-col items-center justify-center py-12 px-4">
                 <div className="text-5xl mb-4">🛒</div>
                 <p className="text-slate-500 dark:text-slate-400 text-center">Your cart is empty</p>
-                <p className="text-xs text-slate-400 dark:text-slate-500 text-center mt-2">Add items to get started</p>
+                <p className="text-xs text-slate-600 dark:text-slate-500 text-center mt-2">Add items to get started</p>
               </div>
             ) : (
               items.map((item, idx) => (

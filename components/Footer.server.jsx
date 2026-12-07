@@ -1,5 +1,8 @@
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const LINKEDIN_URL = process.env.NEXT_PUBLIC_LINKEDIN_URL || "https://www.linkedin.com/company/digitech-enterprises";
+  const X_URL = process.env.NEXT_PUBLIC_X_URL || "https://x.com/digitech_nepal";
+  const YOUTUBE_URL = process.env.NEXT_PUBLIC_YOUTUBE_URL || "https://www.youtube.com/@digitech_nepal";
 
   return (
     <footer className="relative bg-black text-gray-300 overflow-hidden">
@@ -75,9 +78,27 @@ export default function Footer() {
               <div>
                 <p className="text-xs uppercase tracking-widest text-gray-500 mb-4">/ Follow</p>
                 <ul className="space-y-3">
-                  <li><a href="#" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Twitter/X</a></li>
-                  <li><a href="https://www.facebook.com/profile.php?id=100084059293096" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Facebook</a></li>
-                  <li><a href="https://instagram.com/dgtech_nepal" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Instagram</a></li>
+                  {X_URL && (
+                    <li>
+                      <a href={X_URL} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Twitter/X</a>
+                    </li>
+                  )}
+                  <li>
+                    <a href="https://www.facebook.com/profile.php?id=100084059293096" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Facebook</a>
+                  </li>
+                  <li>
+                    <a href="https://instagram.com/dgtech_nepal" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Instagram</a>
+                  </li>
+                  {LINKEDIN_URL && (
+                    <li>
+                      <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">LinkedIn</a>
+                    </li>
+                  )}
+                  {YOUTUBE_URL && (
+                    <li>
+                      <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">YouTube</a>
+                    </li>
+                  )}
                 </ul>
               </div>
             </div>

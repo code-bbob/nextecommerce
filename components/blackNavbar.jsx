@@ -5,19 +5,9 @@ import { useNavigationProgress } from "@/hooks/useNavigationProgress";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Search,
-  ShoppingCart,
-  X,
-  Menu,
-  Zap,
-  Home,
-  Tag,
-  Gift,
-  User,
-  ChevronRight,
-  ChevronDown,
-  MapPin,
-  Phone,
+  Search, ShoppingBag, ShoppingCart, X, Menu, User, ChevronRight, ChevronDown, MapPin,
+  Laptop, Smartphone, Keyboard, Headphones, Monitor, Watch, Cable, Gamepad2, Printer, ShieldCheck, Cpu,
+  ArrowRight, Tag, Store, Newspaper,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import CartSidebar from "@/components/cartSidebar";
@@ -41,6 +31,20 @@ const NAV_CATEGORIES = [
   "security"
 ];
 
+// Icon and picture for each category: the icon sits in the category bar, the picture in its mega menu.
+const CAT_META = {
+  laptop: { icon: Laptop, image: "/images/laptop.webp", title: "Laptops" },
+  smartphone: { icon: Smartphone, image: "/images/smartphone.jpg", title: "Smartphones" },
+  keyboard: { icon: Keyboard, image: "/images/keyboard.webp", title: "Keyboards" },
+  headphone: { icon: Headphones, image: "/images/headphone.webp", title: "Headphones" },
+  monitor: { icon: Monitor, image: "/images/monitor.webp", title: "Monitors" },
+  smartwatch: { icon: Watch, image: "/images/smartwatch.jpg", title: "Smartwatches" },
+  accessories: { icon: Cable, image: "/images/accessories.jpg", title: "Accessories" },
+  gadgets: { icon: Gamepad2, image: "/images/gadget.jpg", title: "Gadgets" },
+  printer: { icon: Printer, image: "/images/printer.webp", title: "Printers" },
+  security: { icon: ShieldCheck, image: "", title: "Security" },
+};
+
 function useDebounce(value, delay) {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
@@ -56,7 +60,7 @@ export default function BlackNavBar({ color = "black" }) {
 
   const isLoggedIn = useSelector((s) => s.access.isAuthenticated);
   const cartItems = useSelector((s) => s.cart.items);
-  const itemCount = cartItems.reduce((acc, it) => acc + it.quantity, 0);
+  const cartCount = cartItems.reduce((acc, it) => acc + it.quantity, 0);
 
   const [hasHydrated, setHasHydrated] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -67,16 +71,35 @@ export default function BlackNavBar({ color = "black" }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [countdown, setCountdown] = useState("");
 
   const [activeCategory, setActiveCategory] = useState(null);
+  const [compact, setCompact] = useState(false);
+  const [allOpen, setAllOpen] = useState(false);
   const [preFetchedCategories, setPreFetchedCategories] = useState({});
 
   const debouncedQuery = useDebounce(query, 400);
 
+  // The cart lives in local storage, so its count waits for hydration to match the server render.
+  const itemCount = hasHydrated ? cartCount : 0;
+
   useEffect(() => {
     setHasHydrated(true);
     setMounted(true);
+  }, []);
+
+  // Past the first screen the notice bar tucks away and the header slims down.
+  useEffect(() => {
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setCompact(window.scrollY > 120));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   // Warm the Store route so first click feels instant.
@@ -111,33 +134,6 @@ export default function BlackNavBar({ color = "black" }) {
     fetchCategories();
     return () => {
       isCancelled = true;
-    };
-  }, []);
-
-  // Defer countdown to not block initial render - starts after content is visible
-  useEffect(() => {
-    let intervalId;
-    const timerId = setTimeout(() => {
-      const targetDate = new Date("2026-01-10T23:59:59+05:45").getTime();
-      intervalId = setInterval(() => {
-        const now = Date.now();
-        const diff = targetDate - now;
-        if (diff <= 0) {
-          setCountdown("Offer Expired!");
-          return;
-        }
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const hours = Math.floor(
-          (diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
-        );
-        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-        setCountdown(`${days}d ${hours}h ${minutes}m ${seconds}s`);
-      }, 1000);
-    }, 100);
-    return () => {
-      clearTimeout(timerId);
-      if (intervalId) clearInterval(intervalId);
     };
   }, []);
 
@@ -221,39 +217,48 @@ export default function BlackNavBar({ color = "black" }) {
     setSearchOpen(false);
   };
 
+
+  const formatRs = (n) => Number(n || 0).toLocaleString();
+  const cx = (...parts) => parts.filter(Boolean).join(" ");
+
+  // Shared class strings for the header
+  const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-dt-focus focus-visible:outline-offset-2 focus-visible:rounded-lg";
+  const onBlackFocus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-dt-focusblack focus-visible:-outline-offset-[3px]";
+  const fade = "transition-colors duration-150 ease-nav motion-reduce:transition-none";
+  const inner = "w-full max-w-[1600px] mx-auto px-12 max-[1440px]:px-8 max-md:px-2";
+  const iconBtn = cx("inline-grid place-items-center w-11 h-11 rounded-full hover:bg-dt-paper2 active:translate-y-px", fade, focusRing);
+  const pill = cx("inline-flex items-center justify-center min-h-11 px-5 rounded-full border border-dt-ink text-[0.9375rem] font-semibold hover:bg-dt-paper2 active:translate-y-px", fade, focusRing);
+  const pillSolid = cx(pill, "bg-dt-ink text-dt-paper hover:!bg-dt-ink2");
+  const textLink = cx("inline-flex items-center gap-2 min-h-11 px-3 rounded-full text-base font-medium hover:bg-dt-paper2", fade, focusRing);
+
+  const suggestionRow = (item, large = false) => (
+    <>
+      <span className={cx("relative flex-none overflow-hidden rounded-lg bg-dt-paper2", large ? "w-16 h-16" : "w-12 h-12")}>
+        <Image src={getCDNImageUrl(item.image)} alt="" fill sizes={large ? "64px" : "48px"} className="object-contain p-1 mix-blend-multiply" />
+      </span>
+      <span className="flex flex-col gap-0.5 min-w-0 flex-1">
+        <span className="truncate text-[0.9375rem]">{item.name}</span>
+        <span className="flex gap-3 text-dt-sm font-semibold tabular-nums">
+          <span>Rs {formatRs(item.price)}</span>
+          {item.before_deal_price && <s className="text-dt-muted font-normal">Rs {formatRs(item.before_deal_price)}</s>}
+        </span>
+      </span>
+    </>
+  );
+  const suggestionBtn = cx("flex items-center gap-3 w-full px-3 py-2 rounded-[10px] text-left hover:bg-dt-paper2", fade, focusRing);
+
   const renderSuggestions = () => {
     if (!showSuggestions || suggestions.length === 0) return null;
     return (
-      <div className="absolute left-0 right-0 mt-2 bg-white text-foreground rounded-lg shadow-modern overflow-hidden border border-border z-50">
+      <div
+        className="absolute top-[calc(100%+8px)] inset-x-0 z-50 max-h-[70vh] overflow-y-auto p-2 border border-dt-rule rounded-2xl bg-dt-white shadow-dt-nav"
+        role="listbox"
+        aria-label="Search suggestions"
+      >
         {suggestions.map((item) => (
-          <div
-            key={item.id}
-            className="flex items-center gap-3 px-4 py-3 hover:bg-accent cursor-pointer border-b border-border/50 last:border-b-0 transition-colors duration-200"
-            onClick={() => handleSuggestionClick(item.id)}
-          >
-            <div className="relative w-12 h-12 flex-shrink-0">
-              <Image
-                src={getCDNImageUrl(item.image)}
-                alt={item.name}
-                fill
-                className="object-cover rounded"
-                sizes="48px"
-              />
-            </div>
-            <div className="flex flex-col overflow-hidden">
-              <span className="font-medium truncate">{item.name}</span>
-              <div className="flex gap-3">
-                {item.before_deal_price && (
-                  <span className="text-sm text-black/70 line-through">
-                    Rs. {item.before_deal_price}
-                  </span>
-                )}
-                <span className="text-sm font-bold text-green-600">
-                  Rs. {item.price}
-                </span>
-              </div>
-            </div>
-          </div>
+          <button type="button" key={item.id} className={suggestionBtn} onClick={() => handleSuggestionClick(item.id)}>
+            {suggestionRow(item)}
+          </button>
         ))}
       </div>
     );
@@ -264,436 +269,342 @@ export default function BlackNavBar({ color = "black" }) {
       arr.slice(i * size, i * size + size)
     );
 
+  const label = (cat) => cat.charAt(0).toUpperCase() + cat.slice(1);
+
+  // The sheet that drops under the category band (brand menu and All Categories share it)
+  const sheet =
+    "absolute top-[calc(100%-8px)] inset-x-0 z-40 mx-auto w-[min(1504px,calc(100%-96px))] max-[1440px]:w-[calc(100%-64px)] max-h-[calc(100vh-220px)] overflow-y-auto border border-dt-rule rounded-3xl bg-dt-white text-dt-ink shadow-dt-nav animate-nav-drop motion-reduce:animate-none";
+
   const renderMegaMenu = () => {
     if (!activeCategory) return null;
     const data = preFetchedCategories[activeCategory];
+    const meta = CAT_META[activeCategory];
+    const title = meta?.title || label(activeCategory);
     return (
-      <div
-        className="absolute left-0 top-full w-full bg-white z-40 border-t border-slate-700 shadow-lg"
-        onClick={() => setActiveCategory(null)}
-      >
-        <div className="mx-auto px-6 py-6">
-          {data && data.length ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
-              {data.map((brandObj, idx) => {
-                const items =
-                  brandObj.series?.length > 0
-                    ? brandObj.series
-                    : brandObj.subcategories;
-                const hasManyItems = items && items.length > 10;
-                const itemChunks = hasManyItems
-                  ? chunk(items, Math.ceil(items.length / 2))
-                  : [items];
+      <div className={sheet} onClick={() => setActiveCategory(null)}>
+        <div className="grid grid-cols-[minmax(0,1fr)_280px] gap-12 px-10 pt-8 pb-10">
+          <div>
+            {data && data.length ? (
+              <div className="grid grid-cols-4 gap-x-10 gap-y-8">
+                {data.map((brandObj, idx) => {
+                  const items = brandObj.series?.length > 0 ? brandObj.series : brandObj.subcategories;
+                  const hasManyItems = items && items.length > 10;
+                  const itemChunks = hasManyItems ? chunk(items, Math.ceil(items.length / 2)) : [items];
 
-                return (
-                  <div key={idx}>
-                    <h3
-                      onClick={() =>
-                        router.push(`/${toSlug(activeCategory)}/${toSlug(brandObj.brand)}`)
-                      }
-                      className="font-semibold hover:font-bold mb-4 cursor-pointer hover:text-red-700 transition-colors duration-150 text-sm uppercase tracking-wide"
-                    >
-                      {brandObj.brand}
-                    </h3>
-
-                    {items && items.length > 0 ? (
-                      <div
-                        className={
-                          hasManyItems ? "grid grid-cols-2 gap-x-4" : ""
-                        }
+                  return (
+                    <div key={idx} className={hasManyItems ? "col-span-2" : undefined}>
+                      <Link
+                        href={`/${toSlug(activeCategory)}/${toSlug(brandObj.brand)}`}
+                        className={cx("inline-flex items-center min-h-9 mb-2 pb-2 border-b-2 border-dt-orange text-[0.9375rem] font-semibold", focusRing)}
                       >
-                        {itemChunks.map((chunkItems, chunkIndex) => (
-                          <ul key={chunkIndex} className="space-y-2">
-                            {chunkItems.map((item) => (
-                              <li
-                                key={item.id}
-                                className="cursor-pointer text-gray-800 hover:text-black hover:font-bold transition-colors duration-150 text-sm"
-                                onClick={() =>
-                                  router.push(
-                                    `/${toSlug(activeCategory)}/${toSlug(brandObj.brand)}/${toSlug(item.name)}`
-                                  )
-                                }
-                              >
-                                {item.name}
-                              </li>
-                            ))}
-                          </ul>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="text-sm text-slate-500">
-                        No items available
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-center text-slate-500 py-8">No data found</p>
-          )}
+                        {brandObj.brand}
+                      </Link>
+                      {items && items.length > 0 ? (
+                        <div className="grid grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-x-6">
+                          {itemChunks.map((chunkItems, chunkIndex) => (
+                            <ul key={chunkIndex} className="m-0 p-0 list-none">
+                              {chunkItems.map((item) => (
+                                <li key={item.id}>
+                                  <Link
+                                    href={`/${toSlug(activeCategory)}/${toSlug(brandObj.brand)}/${toSlug(item.name)}`}
+                                    className={cx("block py-1 text-dt-ink2 text-dt-sm leading-[1.4] hover:text-dt-ink hover:underline hover:underline-offset-[0.2em]", fade, focusRing)}
+                                  >
+                                    {item.name}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="m-0 text-dt-muted text-dt-sm">No items available</p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="m-0 text-dt-muted text-dt-sm">No data found</p>
+            )}
+          </div>
+          <aside className="flex flex-col items-start gap-4 pl-10 border-l border-dt-rule">
+            {meta?.image && (
+              <span className="relative block w-full aspect-[4/3] overflow-hidden isolate rounded-2xl bg-dt-paper2">
+                <Image src={meta.image} alt="" fill sizes="300px" className="object-cover mix-blend-multiply" />
+              </span>
+            )}
+            <p className="m-0 text-xl font-semibold tracking-[-0.01em]">{title}</p>
+            <Link href={`/${toSlug(activeCategory)}`} className={pillSolid}>
+              Shop all {title.toLowerCase()}
+            </Link>
+          </aside>
         </div>
       </div>
     );
   };
 
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setShowSuggestions(false);
+  };
+
+  const storeLinks = [
+    { label: "Kathmandu", href: "https://maps.google.com/?q=Digitech+Enterprises+Kathmandu+Nepal" },
+    { label: "Pokhara", href: "https://maps.google.com/?q=Digitech+Enterprises+Pokhara+Nepal" },
+  ];
+  const socials = [
+    { label: "Instagram", href: "https://www.instagram.com/digitech_nepal", Icon: SiInstagram },
+    { label: "Facebook", href: "https://www.facebook.com/digitech.nepal", Icon: SiFacebook },
+    { label: "TikTok", href: "https://www.tiktok.com/@digitech_nepal", Icon: SiTiktok },
+  ];
+
   return (
     <>
-      {/* Mobile Search Overlay */}
+      {/* Mobile search sheet */}
       {searchOpen && createPortal(
-        <>
+        <div className="fixed inset-0 z-[1000] text-dt-ink">
+          <div className="absolute inset-0 bg-dt-veil animate-nav-fade motion-reduce:animate-none" onClick={closeSearch} />
           <div
-            className="fixed inset-0 bg-black/50 z-40 animate-fadeIn md:hidden pointer-events-auto"
-            onClick={() => {
-              setSearchOpen(false);
-              setShowSuggestions(false);
-            }}
-          />
-          <div
-            className="fixed top-0 left-0 right-0 z-50 flex flex-col md:hidden animate-slideDown bg-white pointer-events-auto"
+            className="absolute inset-x-0 top-0 flex flex-col max-h-[80vh] bg-dt-paper rounded-b-[20px] shadow-dt-nav animate-nav-drop motion-reduce:animate-none"
             onClick={(e) => e.stopPropagation()}
-            style={{ height: "70vh" }}
+            role="dialog"
+            aria-label="Search products"
           >
-            {/* Search Bar */}
-            <div className="bg-gradient-to-b from-white to-slate-50 pt-4 px-4 pb-3 border-b border-slate-200 flex-shrink-0 pointer-events-auto">
-              <form
-                onSubmit={handleSearch}
-                className="flex items-center gap-3 bg-white rounded-lg px-4 py-3 border border-slate-200 shadow-sm"
-              >
-                <Search className="h-5 w-5 text-slate-400 flex-shrink-0 pointer-events-none" />
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search for products, brands..."
-                  className="flex-grow bg-transparent text-slate-900 focus:outline-none placeholder-slate-400 text-sm"
-                  onFocus={() => setShowSuggestions(true)}
-                  autoFocus
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleSearch(e);
-                    }
-                  }}
-                />
+            <form onSubmit={handleSearch} className="flex items-center gap-2 mx-4 my-3 pl-4 pr-1 h-[52px] border border-dt-ink rounded-full">
+              <Search size={20} aria-hidden="true" className="flex-none text-dt-muted" />
+              <input
+                type="text"
+                inputMode="search"
+                enterKeyHint="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search for products, brands…"
+                aria-label="Search products"
+                className="flex-1 min-w-0 h-full border-0 bg-transparent text-base text-dt-ink outline-none placeholder:text-dt-muted"
+                onFocus={() => setShowSuggestions(true)}
+                autoFocus
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleSearch(e);
+                  }
+                  if (e.key === "Escape") closeSearch();
+                }}
+              />
+              {query && (
                 <button
                   type="button"
+                  className={cx(iconBtn, "!w-9 !h-9")}
                   onClick={() => {
                     setQuery("");
                     setSuggestions([]);
                   }}
-                  className={`text-slate-400 hover:text-slate-600 transition-colors duration-200 flex-shrink-0 ${query ? "" : "hidden"}`}
                   aria-label="Clear search"
                 >
-                  <X className="h-5 w-5" />
+                  <X size={18} aria-hidden="true" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchOpen(false);
-                    setShowSuggestions(false);
-                  }}
-                  className="text-slate-500 hover:text-slate-700 transition-colors duration-200 ml-2 flex-shrink-0"
-                  aria-label="Close search"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </form>
-            </div>
-
-            {/* Results Container - scrollable */}
-            <div className="flex-1 overflow-hidden bg-white min-h-0 pointer-events-auto">
-              <div className="h-full overflow-y-auto">
-              {/* Loading State */}
-              {isLoading && (
-                <div className="flex items-center justify-center py-12">
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="w-10 h-10 border-3 border-slate-200 border-t-red-600 rounded-full animate-spin"></div>
-                    <p className="text-sm text-slate-600">Searching...</p>
-                  </div>
-                </div>
               )}
+              <button type="button" className={cx("flex-none inline-flex items-center min-h-11 px-3 text-[0.9375rem] font-semibold rounded-full", focusRing)} onClick={closeSearch}>
+                Cancel
+              </button>
+            </form>
 
-              {/* Results Found */}
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-5 border-t border-dt-rule">
+              {isLoading && <p className="py-8 px-2 m-0 text-center text-dt-ink2">Searching…</p>}
+
               {!isLoading && showSuggestions && suggestions.length > 0 && (
-                <div className="px-4 py-4">
-                  <p className="text-xs text-slate-500 uppercase tracking-wide font-semibold mb-3">
-                    {suggestions.length} Result{suggestions.length !== 1 ? "s" : ""} Found
+                <>
+                  <p className="mt-4 mx-1 mb-2 text-dt-muted text-dt-xs">
+                    {suggestions.length} result{suggestions.length !== 1 ? "s" : ""}
                   </p>
-                  <div className="space-y-2">
+                  <ul className="m-0 p-0 list-none [&>li+li]:border-t [&>li+li]:border-dt-rule">
                     {suggestions.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg hover:bg-slate-100 cursor-pointer transition-all duration-200 border border-slate-100 hover:border-slate-200 active:scale-95"
-                        onClick={() => handleSuggestionClick(item.id)}
-                      >
-                        <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-white border border-slate-100">
-                          <Image
-                            src={getCDNImageUrl(item.image)}
-                            alt={item.name}
-                            fill
-                            className="object-contain"
-                            sizes="64px"
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-slate-900 truncate">{item.name}</p>
-                          <div className="flex items-center gap-2 mt-1">
-                            {item.before_deal_price && (
-                              <span className="text-xs text-slate-400 line-through">
-                                Rs. {item.before_deal_price}
-                              </span>
-                            )}
-                            <span className="text-sm font-bold text-red-600">
-                              Rs. {item.price}
-                            </span>
-                          </div>
-                        </div>
-                        <ChevronRight className="h-4 w-4 text-slate-400 flex-shrink-0" />
-                      </div>
+                      <li key={item.id}>
+                        <button type="button" className={suggestionBtn} onClick={() => handleSuggestionClick(item.id)}>
+                          {suggestionRow(item, true)}
+                          <ChevronRight size={16} aria-hidden="true" className="flex-none text-dt-muted" />
+                        </button>
+                      </li>
                     ))}
-                  </div>
-                </div>
+                  </ul>
+                </>
               )}
 
-              {/* No Results State */}
               {!isLoading && showSuggestions && query.trim() && suggestions.length === 0 && (
-                <div className="flex items-center justify-center py-16 px-4">
-                  <div className="text-center">
-                    <div className="text-5xl mb-4">🔍</div>
-                    <h3 className="text-lg font-semibold text-slate-900 mb-2">No Products Found</h3>
-                    <p className="text-sm text-slate-500 mb-6">
-                      We couldn't find any products matching "<span className="font-medium">{query}</span>"
-                    </p>
-                    <div className="space-y-2 text-sm text-slate-600">
-                      <p>Try:</p>
-                      <ul className="space-y-1 text-slate-500">
-                        <li>• Checking your spelling</li>
-                        <li>• Using different keywords</li>
-                        <li>• Browse by category instead</li>
-                      </ul>
-                    </div>
-                  </div>
+                <div className="py-8 px-2 text-center text-dt-ink2 text-[0.9375rem]">
+                  <p className="m-0 mb-2 text-dt-ink text-lg font-semibold">No products found</p>
+                  <p className="m-0 mx-auto max-w-[34ch]">
+                    Nothing matches “{query}”. Check the spelling, try another word, or browse by category.
+                  </p>
                 </div>
               )}
 
-              {/* Initial State (Empty Query) */}
               {!isLoading && !query.trim() && (
-                <div className="flex items-center justify-center py-16 px-4">
-                  <div className="text-center">
-                    <div className="text-5xl mb-4">✨</div>
-                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Start Searching</h3>
-                    <p className="text-sm text-slate-500 mb-6">
-                      Find your favorite products easily
-                    </p>
-                    <div className="flex flex-wrap gap-2 justify-center">
-                      <button
-                        onClick={() => {
-                          router.push("/store");
-                          setSearchOpen(false);
-                        }}
-                        className="px-3 py-1 text-xs bg-red-600 hover:bg-red-700 text-white rounded-full transition-colors duration-200"
-                      >
-                        Browse Store
-                      </button>
-                      <button
-                        onClick={() => {
-                          router.push("/deals");
-                          setSearchOpen(false);
-                        }}
-                        className="px-3 py-1 text-xs bg-slate-200 hover:bg-slate-300 text-slate-900 rounded-full transition-colors duration-200"
-                      >
-                        View Deals
-                      </button>
-                    </div>
+                <div className="py-8 px-2 text-center text-dt-ink2 text-[0.9375rem]">
+                  <p className="m-0 mb-2 text-dt-ink text-lg font-semibold">Start searching</p>
+                  <p className="m-0 mx-auto max-w-[34ch]">Find your favorite products easily.</p>
+                  <div className="flex justify-center gap-2 mt-5">
+                    <Link href="/store" className={pillSolid} onClick={closeSearch}>Browse store</Link>
+                    <Link href="/deals" className={pill} onClick={closeSearch}>View deals</Link>
                   </div>
                 </div>
               )}
-              </div>
             </div>
           </div>
-        </>,
+        </div>,
         document.body
       )}
 
-      {/* Main Nav Bar (fixed) */}
-      <header className="bg-white backdrop-blur-md text-foreground fixed top-0 left-0 right-0 w-full z-40 border-b border-gray-200">
-        {/* Premium Banner - New Year Sale */}
-        <div className="h-10 bg-black hidden md:flex text-white items-center justify-between px-4">
-          <div className=" flex items-center gap-6">
-            <div className="hidden md:flex font-bold items-center gap-4 text-xs">
-              <a
-                href="https://maps.google.com/?q=Digitech+Enterprises+Kathmandu+Nepal"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-yellow-200 transition-colors duration-200 flex items-center gap-1"
-              >
-                <MapPin className="w-3 h-3" />
-                Kathmandu
-              </a>
-              <span className="text-white">|</span>
-              <a
-                href="https://maps.google.com/?q=Digitech+Enterprises+Pokhara+Nepal"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-yellow-200 transition-colors duration-200 flex items-center gap-1"
-              >
-                <MapPin className="w-3 h-3" />
-                Pokhara
-              </a>
+      <header
+        className={cx(
+          "fixed inset-x-0 top-0 z-40 bg-dt-paper text-dt-ink transition-transform [transition-duration:240ms] ease-nav motion-reduce:transition-none",
+          // past the first screen the notice bar tucks away
+          compact && "md:-translate-y-11"
+        )}
+      >
+        {/* Notice bar */}
+        <div className="h-11 bg-dt-black text-dt-onblack text-dt-sm max-md:hidden">
+          <div className={cx(inner, "flex items-center justify-between gap-6 h-full")}>
+            <p className="m-0 flex items-center gap-3 min-w-0 whitespace-nowrap">
+              <Tag size={16} aria-hidden="true" className="flex-none text-dt-orange" />
+              <span className="overflow-hidden text-ellipsis">
+                New Year Sale is now live. Use code <strong className="font-bold">“NewYear”</strong> for 20% off!
+              </span>
+            </p>
+            <div className="flex items-center gap-5 pl-5 border-l border-dt-blackrule">
+              <div className="flex gap-4 max-[1280px]:hidden">
+                {storeLinks.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cx("inline-flex items-center gap-1 min-h-8 rounded-md text-dt-onblack hover:text-dt-orange", fade, onBlackFocus)}
+                  >
+                    <MapPin size={14} aria-hidden="true" className="text-dt-orange" />
+                    {s.label}
+                  </a>
+                ))}
+              </div>
+              <div className="flex gap-1">
+                {socials.map(({ label: name, href, Icon }) => (
+                  <a
+                    key={name}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={name}
+                    className={cx("inline-grid place-items-center w-8 h-8 rounded-md text-dt-onblackmuted hover:text-dt-orange", fade, onBlackFocus)}
+                  >
+                    <Icon size={15} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
-          <div><p className="text-sm">New Year Sale is now live. Use code "NewYear" for 20% off!</p></div>
-          <div className="flex items-center gap-3">
-            <a
-              href="https://www.instagram.com/digitech_nepal"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-yellow-200 transition-colors duration-200"
-              aria-label="Instagram"
-            >
-              <SiInstagram className="w-4 h-4" />
-            </a>
-            <a
-              href="https://www.facebook.com/digitech.nepal"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-yellow-200 transition-colors duration-200"
-              aria-label="Facebook"
-            >
-              <SiFacebook className="w-4 h-4" />
-            </a>
-            <a
-              href="https://www.tiktok.com/@digitech_nepal"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-yellow-200 transition-colors duration-200"
-              aria-label="TikTok"
-            >
-              <SiTiktok className="w-4 h-4" />
-            </a>
-          </div>
         </div>
-        <div className="md:mx-8 px-4 h-16 flex items-center justify-between border-b border-gray-200">
-          {/* Left side: Logo + Mobile Menu Button */}
-          <div className="flex items-center h-12 w-32 space-x-3">
+
+        {/* Main bar */}
+        <div className="h-[92px] max-md:h-16 max-md:border-b max-md:border-dt-rule">
+          <div className={cx(inner, "flex items-center gap-8 h-full max-[1440px]:gap-6 max-md:gap-1")}>
             <button
+              type="button"
               onClick={() => setIsSidePanelOpen(true)}
-              className="md:hidden p-1 text-foreground hover:text-primary focus:outline-none transition-colors duration-200"
-              aria-label="Toggle navigation"
+              className={cx(iconBtn, "hidden max-[1024px]:inline-grid")}
+              aria-label="Open menu"
             >
-              <Menu className="h-6 w-6" />
+              <Menu size={22} aria-hidden="true" />
             </button>
 
-            <Link href="/" className="flex items-center space-x-2">
-              <Image
-                src="/images/digiblack.png"
-                alt="logo"
-                width={50}
-                height={50}
-                className="object-contain"
-              />
+            <Link
+              href="/"
+              className={cx(
+                "inline-flex flex-none pr-8 border-r border-dt-rule max-[1440px]:pr-6 max-[1024px]:pr-0 max-[1024px]:border-r-0",
+                focusRing
+              )}
+              aria-label="Digitech home"
+            >
+              <Image src="/images/digiblack.png" alt="Digitech" width={96} height={96} priority className="w-24 h-auto max-[1440px]:w-[84px] max-md:w-16" />
             </Link>
-          </div>
 
-          {/* Middle: Desktop Search Bar */}
-          <div className="hidden md:flex md:flex-grow md:justify-center mx-6">
             <form
               onSubmit={handleSearch}
-              className="relative w-full"
               onClick={(e) => e.stopPropagation()}
+              role="search"
+              className={cx(
+                "relative flex items-center flex-auto max-w-[640px] h-[52px] pl-5 pr-1 border border-dt-rule rounded-full bg-dt-white shadow-dt-soft max-md:hidden",
+                "transition-[border-color,box-shadow] duration-150 ease-nav hover:border-dt-muted",
+                "focus-within:border-dt-ink focus-within:shadow-[0_6px_20px_-10px_oklch(17.5%_0.01_255/0.25),0_0_0_3px_oklch(50%_0.2_258/0.18)]"
+              )}
             >
+              <Search size={20} aria-hidden="true" className="flex-none text-dt-ink" />
               <input
                 type="text"
+                inputMode="search"
+                enterKeyHint="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search products..."
-                className="w-full bg-input border border-border rounded-full px-4 py-2 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all duration-200"
+                placeholder="Search laptops, phones, brands…"
+                aria-label="Search products"
+                className="flex-1 min-w-0 h-full px-3 border-0 bg-transparent text-dt-ink text-base outline-none placeholder:text-dt-muted"
                 onFocus={() => setShowSuggestions(true)}
               />
+              {isLoading && <span className="flex-none mr-3 text-dt-muted text-dt-xs" aria-live="polite">Searching…</span>}
               <button
                 type="submit"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors duration-200"
+                aria-label="Search"
+                className={cx("flex-none inline-grid place-items-center w-11 h-11 rounded-full bg-dt-orange text-dt-ink hover:bg-dt-orange2 active:translate-y-px", fade, focusRing)}
               >
-                <Search className="h-5 w-5" />
+                <ArrowRight size={20} aria-hidden="true" />
               </button>
-              {isLoading && (
-                <div className="absolute right-10 top-1/2 -translate-y-1/2 text-sm text-gray-400">
-                  Loading...
-                </div>
-              )}
               {renderSuggestions()}
             </form>
-          </div>
 
-          {/* Right side: Links + Cart */}
-          <div className="flex items-center space-x-5">
-            <button
-              onClick={() => setSearchOpen(true)}
-              className="md:hidden hover:text-gray-200 focus:outline-none"
-              aria-label="Open search"
-            >
-              <Search className="h-5 w-5" />
-            </button>
+            <nav aria-label="Main" className="flex items-center gap-1 ml-auto pr-5 border-r border-dt-rule max-[1024px]:hidden">
+              <Link href="/store" className={cx(textLink, "max-[1280px]:[&_svg]:hidden")}><Store size={18} aria-hidden="true" />Store</Link>
+              <Link href="/deals" className={cx(textLink, "max-[1280px]:[&_svg]:hidden")}><Tag size={18} aria-hidden="true" />Deals</Link>
+              <Link href="/blog" className={cx(textLink, "max-[1280px]:[&_svg]:hidden")}><Newspaper size={18} aria-hidden="true" />Blogs</Link>
+            </nav>
 
-            <div className="hidden md:flex items-center space-x-6 font-semibold">
-              <Link
-                href="/deals"
-                className="flex items-center hover:scale-105 space-x-1 transition-transform duration-200"
-              >
-                <Zap className="h-5 w-5 text-orange-500" />
-                <div>
-                  <p className="text-orange-500">New Year 2026</p>
-                  {countdown && (
-                    <p className="text-sm">
-                      <span className="text-orange-500">Deals: </span>
-                      {countdown}
-                    </p>
-                  )}
-                </div>
-              </Link>
-              <Link
-                href="/store"
-                className="hover:text-primary transition-colors duration-200"
-              >
-                Store
-              </Link>
-              <Link
-                href="/blog"
-                className="hover:text-primary transition-colors duration-200"
-              >
-                Blogs
-              </Link>
+            <div className="flex items-center gap-3 max-[1024px]:ml-auto max-md:gap-1">
+              <button type="button" onClick={() => setSearchOpen(true)} className={cx(iconBtn, "hidden max-md:inline-grid")} aria-label="Open search">
+                <Search size={20} aria-hidden="true" />
+              </button>
+
               {hasHydrated && !isLoggedIn && (
-                <Link
-                  href="/auth/login"
-                  className="hover:text-primary transition-colors duration-200"
-                >
-                  Login
+                <Link href="/auth/login" className={cx(textLink, "max-md:w-11 max-md:px-0 max-md:justify-center")}>
+                  <User size={20} aria-hidden="true" />
+                  <span className="max-md:hidden">Login</span>
                 </Link>
               )}
               {hasHydrated && isLoggedIn && (
-                <button
-                  onClick={handleLogout}
-                  className="hover:text-destructive focus:outline-none transition-colors duration-200"
-                >
-                  Logout
+                <button type="button" onClick={handleLogout} className={cx(textLink, "max-md:w-11 max-md:px-0 max-md:justify-center")}>
+                  <User size={20} aria-hidden="true" />
+                  <span className="max-md:hidden">Logout</span>
                 </button>
               )}
-            </div>
 
-            <button
-              onClick={() => setIsCartOpen(true)}
-              className="relative flex items-center justify-center hover:text-primary focus:outline-none transition-colors duration-200"
-              aria-label="Open Cart"
-            >
-              <ShoppingCart className="h-6 w-6" />
-              {itemCount > 0 && (
-                <span className="absolute -top-2 -right-3 bg-destructive text-destructive-foreground text-xs rounded-full px-1 shadow-sm">
-                  {itemCount}
-                </span>
-              )}
-            </button>
+              <button
+                type="button"
+                onClick={() => setIsCartOpen(true)}
+                aria-label={`Open cart, ${itemCount} item${itemCount !== 1 ? "s" : ""}`}
+                className={cx(
+                  "relative inline-flex items-center gap-2 min-h-[52px] px-6 rounded-full bg-dt-black text-dt-onblack text-base font-semibold tabular-nums hover:bg-dt-black2 active:translate-y-px",
+                  "max-[1280px]:px-5 max-md:min-h-11 max-md:px-3",
+                  fade,
+                  focusRing,
+                  "focus-visible:outline-offset-[3px]"
+                )}
+              >
+                <ShoppingCart size={20} aria-hidden="true" />
+                <span className="max-md:hidden">Cart ({itemCount})</span>
+                {itemCount > 0 && (
+                  <span className="hidden max-md:inline-grid place-items-center absolute top-0.5 right-0 min-w-5 h-5 px-1 rounded-full bg-dt-orange text-dt-ink text-xs font-bold">
+                    {itemCount}
+                  </span>
+                )}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -702,91 +613,24 @@ export default function BlackNavBar({ color = "black" }) {
         {mounted &&
           isSidePanelOpen &&
           createPortal(
-            <>
+            <div className="fixed inset-0 z-[1000] text-dt-ink">
+              <div className="absolute inset-0 bg-dt-veil animate-nav-fade motion-reduce:animate-none" onClick={() => setIsSidePanelOpen(false)} />
               <div
-                className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[1000] md:hidden"
-                onClick={() => setIsSidePanelOpen(false)}
-              />
-              <div className="fixed left-0 top-0 h-full w-9/12 max-w-xs bg-white text-gray-900 z-[1001] md:hidden overflow-y-auto shadow-2xl border-r border-gray-200">
-                <div className="relative px-5 pt-5 pb-4 bg-gradient-to-r from-slate-100 to-white border-b border-gray-200">
-                  <div className="flex justify-center">
-                    <div className="h-24 w-24">
-                      <Image
-                        src="/images/digi.jpg"
-                        alt="DGTech"
-                        width={32}
-                        height={32}
-                        className="rounded"
-                      />
-                    </div>
-                    <button
-                      className="p-2 absolute right-0 top-0 hover:bg-gray-100"
-                      onClick={() => setIsSidePanelOpen(false)}
-                      aria-label="Close menu"
-                    >
-                      <X className="h-5 w-5" />
-                    </button>
-                  </div>
-                  <div className="text-center mt-2">
-                  Digitech Enterprises
-                  </div>
-                  {/* <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
-                    <Link
-                      href="/"
-                      onClick={() => setIsSidePanelOpen(false)}
-                      className="flex items-center gap-2 px-3 py-2 rounded-md border border-gray-200 hover:bg-gray-50"
-                    >
-                      <Home className="h-4 w-4" /> Home
-                    </Link>
-                    <Link
-                      href="/store"
-                      onClick={() => setIsSidePanelOpen(false)}
-                      className="flex items-center gap-2 px-3 py-2 rounded-md border border-gray-200 hover:bg-gray-50"
-                    >
-                      <Tag className="h-4 w-4" /> Store
-                    </Link>
-                    <Link
-                      href="/deals"
-                      onClick={() => setIsSidePanelOpen(false)}
-                      className="flex items-center gap-2 px-3 py-2 rounded-md border border-gray-200 hover:bg-gray-50"
-                    >
-                      <Gift className="h-4 w-4" /> Deals
-                    </Link>
-                  </div> */}
+                className="absolute inset-y-0 left-0 flex flex-col w-[min(86vw,360px)] bg-dt-paper shadow-dt-nav animate-nav-slide motion-reduce:animate-none"
+                role="dialog"
+                aria-label="Menu"
+              >
+                <div className="flex items-center justify-between h-16 pl-5 pr-2 border-b border-dt-rule">
+                  <Image src="/images/digiblack.png" alt="Digitech Enterprises" width={64} height={64} className="w-16 h-auto" />
+                  <button type="button" className={iconBtn} onClick={() => setIsSidePanelOpen(false)} aria-label="Close menu">
+                    <X size={20} aria-hidden="true" />
+                  </button>
                 </div>
 
-                {/* <div className="px-5 py-4 border-b border-gray-200">
-                  <p className="text-xs font-semibold text-gray-500 mb-2">
-                    Shop by category
-                  </p>
-                  <div className="flex gap-2 overflow-x-auto no-scrollbar">
-                    {[
-                      "laptop",
-                      "smartphone",
-                      "keyboard",
-                      "headphone",
-                      "accessories",
-                      "gadgets",
-                      "custom-pc-in-nepal",
-                    ].map((c) => (
-                      <Link
-                        key={c}
-                        href={`/${c}`}
-                        onClick={() => setIsSidePanelOpen(false)}
-                        className="shrink-0 px-3 py-1.5 rounded-full border border-gray-200 hover:bg-gray-50 text-sm"
-                      >
-                        {c
-                          .split("-")
-                          .map((s) => s[0].toUpperCase() + s.slice(1))
-                          .join(" ")}
-                      </Link>
-                    ))}
-                  </div>
-                </div> */}
-
-                <div className="px-2 py-2">
+                <ul className="flex-1 m-0 px-5 py-2 overflow-y-auto list-none [&>li+li]:border-t [&>li+li]:border-dt-rule">
                   {[
                     { href: "/store", label: "Store" },
+                    { href: "/deals", label: "Deals" },
                     { href: "/blog", label: "Blogs" },
                     { href: "/laptop", label: "Laptops" },
                     { href: "/smartphone", label: "Smartphones" },
@@ -794,72 +638,171 @@ export default function BlackNavBar({ color = "black" }) {
                     { href: "/gadgets", label: "Gadgets" },
                     { href: "/custom-pc-in-nepal", label: "Custom PC" },
                   ].map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className="flex items-center justify-between px-3 py-3 rounded-md hover:bg-gray-50 text-base"
-                      onClick={() => setIsSidePanelOpen(false)}
-                    >
-                      <div>{link.label}</div>
-                      <ChevronRight className="h-4 w-4 text-gray-400" />
-                    </Link>
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        onClick={() => setIsSidePanelOpen(false)}
+                        className={cx("flex items-center justify-between min-h-14 text-lg", focusRing)}
+                      >
+                        {link.label}
+                        <ChevronRight size={18} aria-hidden="true" className="text-dt-muted" />
+                      </Link>
+                    </li>
                   ))}
+                </ul>
 
+                <div className="flex flex-col gap-3 p-5 border-t border-dt-rule bg-dt-paper2">
+                  {hasHydrated && !isLoggedIn && (
+                    <Link href="/auth/login" className={pillSolid} onClick={() => setIsSidePanelOpen(false)}>
+                      Login
+                    </Link>
+                  )}
                   {hasHydrated && isLoggedIn && (
                     <button
+                      type="button"
+                      className={pill}
                       onClick={() => {
                         handleLogout();
                         setIsSidePanelOpen(false);
                       }}
-                      className="mt-2 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md bg-red-50 text-red-700 hover:bg-red-100"
                     >
-                      <User className="h-4 w-4" /> Logout
+                      Logout
                     </button>
                   )}
+                  <p className="m-0 text-dt-muted text-dt-sm">Stores in Kathmandu and Pokhara</p>
                 </div>
               </div>
-            </>,
+            </div>,
             document.body
           )}
 
-        {/* Desktop Category Bar + Mega Menu (merged from CatBar) */}
-        <div className="relative hidden md:flex items-center justify-center max-w-screen-2xl mx-auto px-3 sm:px-6 lg:px-10 h-12">
-          <div
-            className="relative"
-            onMouseLeave={() => {
+        {/* Category bar: a floating black band, All Categories first, Custom PC last */}
+        <div
+          className="relative h-[68px] pb-4 max-md:hidden"
+          onMouseLeave={() => {
+            setActiveCategory(null);
+            setAllOpen(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
               setActiveCategory(null);
-            }}
-          >
-            <nav className="flex items-center gap-1 overflow-x-auto scrollbar-hide py-1">
-              {NAV_CATEGORIES.map((cat) => (
-                <Link
-                  key={cat}
-                  href={`/${toSlug(cat)}`}
-                  className="px-4 py-2 rounded-sm text-sm font-semibold hover:bg-gray-100 transition-all duration-150 whitespace-nowrap"
-                  onMouseEnter={() => setActiveCategory(cat)}
-                >
-                  {cat.charAt(0).toUpperCase() + cat.slice(1)}{" "}
-                  <ChevronDown className="inline-block h-4 w-4" />
-                </Link>
-              ))}
-
-              <div className="mx-2 h-6 w-px bg-slate-700" />
-
+              setAllOpen(false);
+            }
+          }}
+        >
+          <div className={inner}>
+            <nav
+              aria-label="Categories"
+              className="flex items-center gap-2 h-[52px] pl-3 pr-1 rounded-full bg-dt-black text-dt-onblack shadow-dt-nav max-[1024px]:justify-between"
+            >
+              <button
+                type="button"
+                aria-expanded={allOpen}
+                onClick={() => {
+                  setActiveCategory(null);
+                  setAllOpen((v) => !v);
+                }}
+                onMouseEnter={() => {
+                  setActiveCategory(null);
+                  setAllOpen(true);
+                }}
+                className={cx(
+                  "flex-none inline-flex items-center gap-2 h-10 px-3 rounded-full text-[0.9375rem] font-semibold whitespace-nowrap hover:bg-dt-black2 max-[1440px]:text-dt-sm",
+                  allOpen && "bg-dt-black2",
+                  fade,
+                  onBlackFocus
+                )}
+              >
+                <Menu size={18} aria-hidden="true" />
+                All Categories
+                <ChevronDown
+                  size={16}
+                  aria-hidden="true"
+                  className={cx("flex-none text-dt-onblackmuted transition-transform max-[1440px]:hidden", allOpen && "rotate-180")}
+                />
+              </button>
+              <span aria-hidden="true" className="flex-none w-px h-6 bg-dt-blackrule max-[1024px]:hidden" />
+              <div className="flex items-center justify-between flex-1 min-w-0 h-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[1024px]:hidden">
+                {NAV_CATEGORIES.map((cat) => {
+                  const active = activeCategory === cat;
+                  return (
+                    <Link
+                      key={cat}
+                      href={`/${toSlug(cat)}`}
+                      className={cx(
+                        "relative inline-flex items-center gap-1 h-10 px-2 rounded-full text-dt-onblack text-[0.9375rem] font-medium whitespace-nowrap hover:bg-dt-black2 max-[1440px]:text-dt-sm",
+                        active && "bg-dt-black2",
+                        fade,
+                        onBlackFocus
+                      )}
+                      onMouseEnter={() => {
+                        setAllOpen(false);
+                        setActiveCategory(cat);
+                      }}
+                      onFocus={() => {
+                        setAllOpen(false);
+                        setActiveCategory(cat);
+                      }}
+                    >
+                      {label(cat)}
+                      <ChevronDown
+                        size={14}
+                        aria-hidden="true"
+                        className={cx(
+                          "flex-none transition-transform max-[1280px]:hidden",
+                          active ? "rotate-180 text-dt-orange" : "text-dt-onblackmuted"
+                        )}
+                      />
+                    </Link>
+                  );
+                })}
+              </div>
               <Link
                 href="/custom-pc-in-nepal"
-                className="px-4 py-2 rounded-sm text-md font-semibold text-red-700 font-bold hover:bg-gray-100 transition-all duration-150 whitespace-nowrap ml-auto"
+                onMouseEnter={() => {
+                  setActiveCategory(null);
+                  setAllOpen(false);
+                }}
+                className={cx(
+                  "flex-none inline-flex items-center gap-2 h-10 px-5 rounded-full bg-dt-orange text-dt-ink text-[0.9375rem] font-bold whitespace-nowrap hover:bg-dt-orange2 active:translate-y-px",
+                  "max-[1440px]:px-4 max-[1440px]:text-dt-sm",
+                  fade,
+                  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-dt-onblack focus-visible:outline-offset-2"
+                )}
               >
+                <Monitor size={18} aria-hidden="true" />
                 Custom PC
               </Link>
             </nav>
-
-            {renderMegaMenu()}
           </div>
+
+          {allOpen && (
+            <div className={sheet}>
+              <ul className="m-0 p-6 list-none grid grid-cols-4 gap-2 max-[1280px]:grid-cols-3">
+                {[...NAV_CATEGORIES.map((cat) => ({ href: `/${toSlug(cat)}`, title: CAT_META[cat]?.title || label(cat), Icon: CAT_META[cat]?.icon || Laptop })),
+                  { href: "/custom-pc-in-nepal", title: "Custom PC", Icon: Cpu }].map(({ href, title, Icon }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      onClick={() => setAllOpen(false)}
+                      className={cx("group flex items-center gap-3 min-h-14 px-3 py-2 rounded-2xl text-[0.9375rem] font-medium hover:bg-dt-paper2", fade, focusRing)}
+                    >
+                      <span className={cx("inline-grid place-items-center flex-none w-10 h-10 rounded-xl bg-dt-paper2 text-dt-ink group-hover:bg-dt-orange", fade)}>
+                        <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                      </span>
+                      {title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {renderMegaMenu()}
         </div>
       </header>
 
-      {/* Spacer to account for fixed navbar height (10 + 16 + 12 = 38rem + borders) */}
-      <div className="h-[calc(4rem)] md:h-[calc(2.5rem+4rem+3rem)]" />
+      {/* Holds the page below the fixed header: 44 notice + 92 main + 68 category band; 64 on phones */}
+      <div className="h-[204px] max-md:h-16" aria-hidden="true" />
     </>
   );
 }

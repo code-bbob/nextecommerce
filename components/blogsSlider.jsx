@@ -2,12 +2,31 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Router } from "next/router";
 import { getCDNImageUrl } from "@/utils/imageUtils";
+import { cx, wrap, section, head, h2, link, heading, frame } from "@/components/home/tw";
+
+// Plain-text excerpt from the post's HTML, cut at a word boundary.
+function excerpt(html = "", words = 32, title = "") {
+  let text = String(html)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+  // Many posts open by repeating their title; skip it so the excerpt adds something.
+  if (title && text.toLowerCase().startsWith(title.toLowerCase())) text = text.slice(title.length).trim();
+  const parts = text.split(" ");
+  return parts.length > words ? `${parts.slice(0, words).join(" ")}…` : text;
+}
+
+function formatDate(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}
 
 export default function BlogSlider() {
-  const router = useRouter();
   const [blogs, setBlogs] = useState([]);
 
   useEffect(() => {
@@ -27,64 +46,66 @@ export default function BlogSlider() {
     fetchBlogs();
   }, []);
 
+  const [lead, ...rest] = blogs.slice(0, 5);
+
+  const end = "pb-36 max-[960px]:pb-24 max-[640px]:pb-[72px]";
+  const hoverTitle = "group-hover:underline group-hover:decoration-1 group-hover:underline-offset-[0.18em]";
+  const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-dt-focus focus-visible:outline-offset-4";
+
+  if (!lead) return <div className={end} />;
+
   return (
-    <section className="py-10">
-      <h2 className="text-3xl font-bold text-center text-foreground">Latest Blogs</h2>
-      <div className="flex items-end justify-center mt-1 mb-2 gap-4">
-        <Link href="/blog" className="text-sm font-semibold text-blue-600 hover:text-blue-700">See all →</Link>
-      </div>
+    <section className={cx(section, end)} aria-labelledby="dt-journal-title">
+      <div className={wrap}>
+        <div className={head}>
+          <h2 id="dt-journal-title" className={h2}>Latest blogs</h2>
+          <Link href="/blog" className={link}>See all posts</Link>
+        </div>
 
+        <div className="grid grid-cols-12 gap-x-8 items-start max-[640px]:gap-x-4 max-[960px]:!flex max-[960px]:flex-col max-[960px]:gap-10">
+          <Link href={`/blog/${lead.id}`} className={cx("group col-span-7 flex flex-col gap-6", frame, focus)}>
+            {lead.image && (
+              <div className={cx("relative aspect-[16/10] overflow-hidden bg-dt-paper2", frame)}>
+                <Image
+                  src={getCDNImageUrl(lead.image)}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1536px) 820px, (min-width: 960px) 55vw, 100vw"
+                  className="object-cover object-[center_top]"
+                />
+              </div>
+            )}
+            <h3 className={cx(heading, "text-dt-title max-w-[30ch]", hoverTitle)}>{lead.title}</h3>
+            <p className="m-0 text-dt-ink2 max-w-[60ch] text-pretty">{excerpt(lead.content, 32, lead.title)}</p>
+            {lead.date && <time dateTime={lead.date} className="text-dt-muted text-dt-sm">{formatDate(lead.date)}</time>}
+          </Link>
 
-      {/* Main grid container */}
-      <div className="md:grid md:grid-cols-7 md:grid-rows-2 gap-4 px-4 max-w-7xl ">
-        {blogs.slice(0, 5).map((item, index) => {
-          let layoutClasses = "";
-          if (index === 0) {
-            layoutClasses = "col-span-2 row-span-2";
-          } else if (index === 1) {
-            layoutClasses = "col-span-2 row-span-1 col-start-3";
-          } else if (index === 2) {
-            layoutClasses = "col-span-2 row-span-1 col-start-3 row-start-2";
-          } else if (index === 3) {
-            layoutClasses = "col-span-3 row-span-1";
-          } else if (index === 4) {
-            layoutClasses = "col-span-3 row-span-1";
-          }
-
-          return (
-            <div
-              key={item.id}
-              className={`bg-card/80 backdrop-blur-sm border border-border rounded-lg p-4 shadow-modern transition-transform hover:scale-105 duration-300 cursor-pointer ${layoutClasses}`}
-              style={{ maxWidth: '100%' }}
-              onClick={() =>{router.push(`/blog/${item.id}`)}}
-            >
-              <h1 className="font-bold text-xl mb-4 line-clamp-2 text-foreground">
-                {item.title}
-              </h1>
-
-              {item.image && (
-                <div className="relative w-full h-40 md:h-48 lg:h-56 rounded-md overflow-hidden">
-                  <Image
-                    src={getCDNImageUrl(item.image)}
-                    alt={item.title}
-                    fill
-                    className="object-cover object-center"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  />
-                </div>
-              )}
-              {index === 0 && (
-                <div className="text-muted-foreground">
-                  <div style={{ maxHeight: '300px', overflowY: 'hidden' }}>
-                    <p dangerouslySetInnerHTML={{ __html: item.content }} />
+          <ul className="col-start-8 col-span-5 m-0 p-0 list-none border-t border-dt-ink max-[960px]:w-full">
+            {rest.map((item) => (
+              <li key={item.id} className="border-b border-dt-rule">
+                <Link href={`/blog/${item.id}`} className={cx("group grid grid-cols-[112px_minmax(0,1fr)] gap-4 items-start py-6", focus)}>
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-[10px] bg-dt-paper2">
+                    {item.image && (
+                      <Image
+                        src={getCDNImageUrl(item.image)}
+                        alt=""
+                        fill
+                        loading="lazy"
+                        sizes="128px"
+                        className="object-cover object-[center_top] transition-transform [transition-duration:420ms] ease-dt group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                      />
+                    )}
                   </div>
-                </div>
-              )}
-            </div>
-          );
-        })}
+                  <div className="flex flex-col gap-2 min-w-0">
+                    <h3 className={cx(heading, "text-dt-lg tracking-[-0.012em] leading-tight", hoverTitle)}>{item.title}</h3>
+                    {item.date && <time dateTime={item.date} className="text-dt-muted text-dt-sm">{formatDate(item.date)}</time>}
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-
     </section>
   );
 }

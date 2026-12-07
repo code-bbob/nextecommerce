@@ -41,12 +41,11 @@ const outfit = Outfit({
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://example.com"),
   title: {
-    default:
-      "Digitech Enterprises | EMI • Authorized, Authentic & Trusted Tech Store in Nepal",
+    default: "Digitech Enterprises — Trusted Tech Store in Nepal",
     template: "%s | Digitech Enterprises",
   },
   description:
-    "Discover Nepal’s leading tech store. EMI on genuine laptops, smartphones, and accessories. Kathmandu & Pokhara delivery. Authorized brands, company warranties, and unbeatable festive deals.",
+    "Official Digitech store in Nepal—genuine laptops, phones, and accessories. EMI options and fast delivery in Kathmandu & Pokhara.",
   keywords: [
     "Nepal laptops",
     "smartphones Nepal",
@@ -73,6 +72,14 @@ export const metadata = {
     ],
     locale: "en_NP",
     alternateLocales: ["en_US"],
+  },
+  // Provide a default canonical URL and simple hreflang mappings
+  alternates: {
+    canonical: process.env.NEXT_PUBLIC_SITE_URL || "https://example.com",
+    languages: {
+      "en": "/",
+      "ne": "/ne",
+    },
   },
   twitter: {
     card: "summary_large_image",

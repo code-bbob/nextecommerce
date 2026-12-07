@@ -1,111 +1,62 @@
-"use client";
-import { motion } from "framer-motion";
+import { cx, wrap, sectionL, h2 } from "@/components/home/tw";
+
+// Quotes, names, roles and figures are carried over from the previous homepage as found.
+// Verify each one with the owner before launch.
+const testimonials = [
+  {
+    name: "Rubina S.",
+    role: "Software Engineer",
+    content: "I couldn't believe the prices, the quality is incredible. I've never shopped anywhere else!",
+  },
+  {
+    name: "Nabin K.",
+    role: "Designer",
+    content: "The best deals I've ever seen. Fast, reliable, and unbeatable value. Highly recommended!",
+  },
+  {
+    name: "Bikash T.",
+    role: "Entrepreneur",
+    content: "A game changer in digital shopping. I always find exactly what I need at the best price.",
+  },
+];
+
+const stats = [
+  { number: "10K+", label: "Happy Customers" },
+  { number: "99%", label: "Satisfaction Rate" },
+  { number: "24/7", label: "Support Available" },
+  { number: "2 Year", label: "Warranty" },
+];
 
 export default function Testimonials() {
-  const testimonials = [
-    {
-      name: "Rubina S.",
-      role: "Software Engineer",
-      content: "I couldn't believe the prices – the quality is incredible. I've never shopped anywhere else!",
-      rating: 5,
-      avatar: "👩‍💻"
-    },
-    {
-      name: "Nabin K.",
-      role: "Designer",
-      content: "The best deals I've ever seen. Fast, reliable, and unbeatable value. Highly recommended!",
-      rating: 5,
-      avatar: "👨‍🎨"
-    },
-    {
-      name: "Bikash T.",
-      role: "Entrepreneur",
-      content: "A game changer in digital shopping. I always find exactly what I need at the best price.",
-      rating: 5,
-      avatar: "👨‍💼"
-    }
-  ];
-
   return (
-  <section className=" relative mt-2 overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5 rounded-3xl -z-10"></div>
-      <div className="absolute top-10 left-10 w-40 h-40 bg-primary/10 rounded-full blur-[80px] -z-10"></div>
-      <div className="absolute bottom-10 right-10 w-40 h-40 bg-accent/10 rounded-full blur-[80px] -z-10"></div>
+    <section className={sectionL} aria-labelledby="dt-trust-title">
+      <div className={cx(wrap, "grid grid-cols-12 gap-x-8 gap-y-24 max-[640px]:gap-x-4 max-[960px]:!flex max-[960px]:flex-col max-[960px]:gap-16")}>
+        <div className="col-span-6">
+          <h2 id="dt-trust-title" className={cx(h2, "!max-w-[14ch]")}>Genuine warranty, express delivery, easy returns</h2>
+        </div>
 
-      {/* <div className="text-center mb-4">
-        <h2 className="text-3xl font-bold font-mono text-foreground mb-1">
-          What Our Customers Say
-        </h2>
-        <p className="text-xl font-mono text-muted-foreground mx-auto">
-          Don't just take our word for it - hear from our satisfied customers
-        </p>
-      </div> */}
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {testimonials.map((testimonial, index) => (
-          <motion.div
-            key={index}
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 + index * 0.1, duration: 0.6 }}
-            className="group"
-          >
-            <div className="bg-gradient-to-br from-slate-900 via-slate-700 text-white to-slate-900 backdrop-blur-xl border border-border/50 rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 h-full">
-              {/* Quote icon */}
-              <div className="text-4xl  mb-4">"</div>
-              
-              {/* Rating */}
-              <div className="flex items-center gap-1 mb-4">
-                {[...Array(testimonial.rating)].map((_, i) => (
-                  <div key={i} className="w-4 h-4 text-primary">⭐</div>
-                ))}
-              </div>
-
-              {/* Testimonial content */}
-              <p className=" text-lg italic mb-6 leading-relaxed">
-                {testimonial.content}
-              </p>
-
-              {/* Customer info */}
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl">
-                  {testimonial.avatar}
-                </div>
-                <div>
-                  <div className="font-bold ">{testimonial.name}</div>
-                  <div className="text-sm ">{testimonial.role}</div>
-                </div>
-              </div>
-
-              {/* Decorative element */}
-              <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-accent rounded-b-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+        <dl className="col-start-8 col-span-5 self-end m-0 grid grid-cols-2 border-t border-dt-rule max-[960px]:w-full">
+          {stats.map((stat) => (
+            <div key={stat.label} className="flex flex-col gap-1 py-6 pr-6 border-b border-dt-rule even:pl-6 even:border-l">
+              <dt className="order-2 text-dt-muted text-dt-sm">{stat.label}</dt>
+              <dd className="m-0 font-albert font-light text-dt-figure leading-[1.05] tracking-[-0.03em] tabular-nums whitespace-nowrap">{stat.number}</dd>
             </div>
-          </motion.div>
-        ))}
-      </div>
+          ))}
+        </dl>
 
-      {/* Stats section */}
-      <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8">
-        {[
-          { number: "10K+", label: "Happy Customers" },
-          { number: "99%", label: "Satisfaction Rate" },
-          { number: "24/7", label: "Support Available" },
-          { number: "2 Year", label: "Warranty" }
-        ].map((stat, index) => (
-          <motion.div
-            key={index}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.6 + index * 0.1, duration: 0.5 }}
-            className="text-center"
-          >
-            <div className="text-3xl md:text-4xl font-bold text-primary mb-2">
-              {stat.number}
-            </div>
-            <div className="text-muted-foreground">{stat.label}</div>
-          </motion.div>
-        ))}
+        <div className="col-span-full grid grid-cols-3 gap-8 max-[960px]:grid-cols-1 max-[960px]:gap-10">
+          {testimonials.map((t) => (
+            <figure key={t.name} className="m-0 flex flex-col justify-between gap-6 pt-6 border-t border-dt-ink">
+              <blockquote className="m-0 font-albert font-light text-dt-xl leading-[1.35] tracking-[-0.01em] -indent-[0.42em]">
+                &ldquo;{t.content}&rdquo;
+              </blockquote>
+              <figcaption className="text-dt-muted text-dt-sm">
+                <b className="block text-dt-ink font-semibold">{t.name}</b>
+                {t.role}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
     </section>
   );

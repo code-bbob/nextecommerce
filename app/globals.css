@@ -152,10 +152,10 @@ h1, h2, h3, h4, h5, h6 {
   }
   body {
     @apply bg-background text-foreground;
-    overflow-x: hidden; /* Prevent horizontal scroll */
+    overflow-x: clip; /* Prevent horizontal scroll without breaking position: sticky */
   }
   html {
-  overflow-x: hidden; /* Prevent horizontal scroll */
+  overflow-x: clip; /* Prevent horizontal scroll without breaking position: sticky */
   scroll-behavior: smooth; /* Smooth anchor scrolling */
   }
 }

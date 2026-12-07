@@ -1,20 +1,18 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Star, ShoppingCart } from "lucide-react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Autoplay } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/navigation";
+import { Copy } from "lucide-react";
 import customFetch from "@/utils/customFetch";
 import { getCDNImageUrl } from "@/utils/imageUtils";
 import { getCachedData } from "@/utils/apiCache";
-import { Button } from "@/components/ui/button";
 import { useDispatch, useSelector } from "react-redux";
 import { addToCart, sendCartToServer } from "@/redux/cartSlice";
 import { getLocalCart, setLocalCart } from "@/utils/localCart";
 import CartSidebar from "@/components/cartSidebar";
+import SecondBanners from "@/components/secondBanners";
+import ProductName from "@/components/home/ProductName";
+import { cx, wrap, h2, lede, link, btnNight, stage, skel, skelLine, nameText } from "@/components/home/tw";
 
 function simplifyDeals(apiItems = []) {
   return apiItems
@@ -22,46 +20,26 @@ function simplifyDeals(apiItems = []) {
     .map((p) => ({
       id: p.product_id ?? p.id ?? String(Math.random()),
       name: p.name,
-      subtitle: p.category || p.brand || "",
+      subtitle: p.brandName || p.category_name || (typeof p.category === "string" ? p.category : "") || "",
       price: Number(p.price ?? p.deal_price ?? p.final_price ?? 0),
       before: Number(p.before_deal_price ?? p.old_price ?? 0),
       image: getCDNImageUrl(p.images?.[0]?.image || p.image || "/placeholder.svg"),
-      rating: Number(p.ratings?.stats?.avg_rating ?? p.rating ?? 4.5),
+      // Only a rating customers actually left; no default.
+      rating: Number(p.ratings?.stats?.avg_rating ?? 0),
+      in_stock: Boolean(p.in_stock),
     }));
-}
-
-function useCountdown(hoursFromNow = 12) {
-  const end = useMemo(() => Date.now() + hoursFromNow * 3600 * 1000, [hoursFromNow]);
-  const [left, setLeft] = useState(end - Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setLeft(Math.max(0, end - Date.now())), 1000);
-    return () => clearInterval(id);
-  }, [end]);
-  const h = String(Math.floor(left / 3600000)).padStart(2, "0");
-  const m = String(Math.floor((left % 3600000) / 60000)).padStart(2, "0");
-  const s = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
-  return `${h} : ${m} : ${s}`;
-}
-
-function Rating({ value = 4.5 }) {
-  const full = Math.floor(value);
-  const half = value - full >= 0.5;
-  return (
-    <div className="flex items-center gap-1 text-amber-500">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <Star key={i} className={`h-3.5 w-3.5 ${i < full ? "fill-amber-500" : half && i === full ? "fill-amber-300" : "fill-transparent"}`} />
-      ))}
-    </div>
-  );
 }
 
 const formatRs = (n) => Number(n || 0).toLocaleString();
 
+// Coupon from the previous homepage hero, kept with its copy action.
+const COUPON_CODE = "FREESHIPPING";
+
 export default function DealsOfDay() {
-  const timeLeft = useCountdown(9);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
   const dispatch = useDispatch();
   const isLoggedIn = useSelector((s) => s.access?.isAuthenticated);
 
@@ -69,12 +47,12 @@ export default function DealsOfDay() {
     e.preventDefault();
     e.stopPropagation();
     if (!p) return;
-    
+
     // Prevent adding out of stock items
     if (!p.in_stock) {
       return;
     }
-    
+
     const cartItem = {
       product_id: p.id,
       price: p.price,
@@ -91,7 +69,17 @@ export default function DealsOfDay() {
       if (i !== -1) local[i].quantity += 1; else local.push(cartItem);
       setLocalCart(local);
     }
-  setIsCartOpen(true);
+    setIsCartOpen(true);
+  };
+
+  const copyCoupon = async () => {
+    try {
+      await navigator.clipboard.writeText(COUPON_CODE);
+      setCopyStatus("Copied to your clipboard");
+    } catch (_) {
+      setCopyStatus("Could not copy, select the code instead");
+    }
+    setTimeout(() => setCopyStatus(""), 2400);
   };
 
   useEffect(() => {
@@ -119,132 +107,94 @@ export default function DealsOfDay() {
     };
   }, []);
 
+  const board = loading ? Array.from({ length: 4 }) : items.slice(0, 6);
+
   return (
-  <section aria-labelledby="deals" className="relative bg-gray-200 py-12 sm:py-16">
-      {/* Background band */}
-      <div className="absolute inset-0 -z-10">
-    <div className="h-full w-full rounded-none sm:rounded-[28px] bg-slate-900 bg-[radial-gradient(1400px_700px_at_60%_-10%,#0e1729_0%,transparent_60%)]" />
-      </div>
+    <section
+      aria-labelledby="deals"
+      className="mt-36 max-[960px]:mt-24 max-[640px]:mt-[72px] py-24 max-[960px]:py-16 bg-dt-night text-dt-nightink"
+    >
+      <CartSidebar isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      <div className={cx(wrap, "grid grid-cols-12 gap-x-8 gap-y-16 items-start max-[640px]:gap-x-4 max-[960px]:!flex max-[960px]:flex-col max-[960px]:gap-10")}>
+        <div className="col-span-4 sticky top-[228px] flex flex-col gap-6 max-[960px]:static">
+          <h2 id="deals" className={h2}>Deals of the day</h2>
+          <p className={cx(lede, "!mt-0 !text-dt-nightmuted")}>Picked just for you</p>
 
-      <div className="mx-auto max-w-screen-2xl px-3 sm:px-6 lg:px-10">
-        <CartSidebar isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
-  <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-6">
-          {/* Left: title + countdown */}
-          <div className="md:col-span-4 lg:col-span-3 text-black px-1">
-            <h2 id="deals" className="text-2xl md:text-3xl font-extrabold tracking-tight text-black">Deals of the Day</h2>
-          <h2 className="mt-5 text-3xl font-serif md:text-4xl">Picked just for you</h2>
-            <div className="mt-2 text-2xl font-mono tabular-nums text-black/80">{timeLeft}</div>
+          <div className="flex items-center justify-between gap-4 py-4 pr-4 pl-6 border border-dashed border-dt-nightrule rounded-[10px]">
+            <div>
+              <p role="status" aria-live="polite" className="m-0 text-dt-nightmuted text-dt-sm">{copyStatus || "Use code"}</p>
+              <code className="block mt-0.5 text-dt-nightink font-albert font-semibold text-dt-lg leading-[1.2] tracking-[0.02em]">{COUPON_CODE}</code>
+            </div>
+            <button type="button" onClick={copyCoupon} className={btnNight} aria-label={`Copy coupon code ${COUPON_CODE}`}>
+              <Copy size={16} aria-hidden="true" /> Copy
+            </button>
           </div>
 
-          {/* Right: slider */}
-          <div className="md:col-span-8 lg:col-span-9 relative">
-            {/* Nav buttons */}
-            <button aria-label="Previous" className="deals-prev absolute -left-4 top-1/2 -translate-y-1/2 z-10 grid h-9 w-9 place-items-center rounded-full bg-white shadow-md ring-1 ring-black/5 hover:shadow-lg text-gray-700">
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button aria-label="Next" className="deals-next absolute -right-4 top-1/2 -translate-y-1/2 z-10 grid h-9 w-9 place-items-center rounded-full bg-white shadow-md ring-1 ring-black/5 hover:shadow-lg text-gray-700">
-              <ChevronRight className="h-5 w-5" />
-            </button>
-
-            <Swiper
-              modules={[Navigation, Autoplay]}
-              navigation={{ prevEl: ".deals-prev", nextEl: ".deals-next" }}
-              slidesPerView={1.06}
-              spaceBetween={14}
-              autoplay={{ delay: 3500, disableOnInteraction: true }}
-              breakpoints={{
-                640: { slidesPerView: 1.5, spaceBetween: 14 },
-                768: { slidesPerView: 2.1, spaceBetween: 16 },
-                1024: { slidesPerView: 3, spaceBetween: 18 },
-                1280: { slidesPerView: 3, spaceBetween: 20 },
-              }}
-            >
-              {(loading ? Array.from({ length: 4 }) : items).map((p, idx) => (
-                <SwiperSlide key={(p && p.id) || idx}>
-                  <article className="group h-full rounded-2xl bg-white ring-1 ring-gray-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300 overflow-hidden">
-                    {loading ? (
-                      <div className="animate-pulse p-4">
-                        <div className="mx-auto h-48 sm:h-56 md:h-60 w-full bg-gray-100 rounded" />
-                        <div className="mt-4 h-4 w-40 bg-gray-100 rounded" />
-                        <div className="mt-2 h-3 w-28 bg-gray-100 rounded" />
-                        <div className="mt-3 h-5 w-24 bg-gray-100 rounded" />
-                      </div>
-                    ) : p ? (
-                      <div className="block">
-                        {/* Clickable image/title area */}
-                        <Link href={`/product/${p.id}`} className="block">
-                          <div className="relative mx-auto h-48 sm:h-56 md:h-60 w-full">
-                            <Image 
-                              src={p.image} 
-                              alt={p.name} 
-                              fill 
-                              className="object-contain"
-                              loading="lazy"
-                              quality={75}
-                              sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                            />
-                            {Number(p?.rating || 0) > 0 && (
-                              <div className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white/90 backdrop-blur px-2 py-1 text-[11px] font-semibold text-gray-800 ring-1 ring-black/5">
-                                <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
-                                <span>{Number(p.rating).toFixed(1)}</span>
-                              </div>
-                            )}
-                            {/* Discount logic: % if >= 20, else flat Rs off */}
-                            {p.before > p.price && (
-                              (() => {
-                                const off = p.before - p.price;
-                                const pct = Math.round((off / p.before) * 100);
-                                const label = pct >= 20 ? `-${pct}%` : `Save Rs ${formatRs(off)}`;
-                                return (
-                                  <div className="absolute right-3 top-3 rounded-full bg-emerald-500/90 text-white text-[11px] font-bold px-2.5 py-1 ring-1 ring-emerald-600 shadow-sm">
-                                    {label}
-                                  </div>
-                                );
-                              })()
-                            )}
-                          </div>
-                          <div className="px-4 pt-2">
-                            <h3 className="line-clamp-2 text-[16px] md:text-[17px] font-bold text-gray-900">{p.name}</h3>
-                            <p className="mt-0.5 line-clamp-1 text-[12px] text-gray-500">{p.subtitle}</p>
-                          </div>
-                        </Link>
-                        {/* Price + CTA */}
-                        <div className="px-4 pb-4 pt-2">
-                          <div className="flex items-end justify-between">
-                            <div>
-                              <div className="text-xl font-extrabold text-gray-900 leading-none">Rs {formatRs(p.price)}</div>
-                              {p.before > p.price && (
-                                <div className="mt-1 flex items-center gap-2">
-                                  <div className="text-[11px] text-gray-400">MRP <span className="line-through">Rs {formatRs(p.before)}</span></div>
-                                  <span className="inline-flex items-center text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">You save Rs {formatRs(p.before - p.price)}</span>
-                                </div>
-                              )}
-                            </div>
-                            {Number(p?.rating || 0) > 0 && (
-                              <div className="hidden sm:block">
-                                <Rating value={p.rating} />
-                              </div>
-                            )}
-                          </div>
-                          <div className="mt-3">
-                            <Button 
-                              size="sm" 
-                              className="w-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm disabled:bg-gray-400 disabled:cursor-not-allowed" 
-                              onClick={(e) => handleAdd(e, p)}
-                              disabled={!p.in_stock}
-                            >
-                              <ShoppingCart className="mr-2 h-4 w-4" /> {p.in_stock ? 'Add to Cart' : 'Out of Stock'}
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    ) : null}
-                  </article>
-                </SwiperSlide>
-              ))}
-            </Swiper>
-          </div>
+          <Link
+            href="/deals"
+            className={cx(link, "self-start text-dt-nightink decoration-dt-nightrule hover:decoration-current focus-visible:outline-dt-focusnight")}
+          >
+            See every deal
+          </Link>
         </div>
+
+        <ul className="col-start-5 col-span-8 m-0 p-0 list-none border-t border-dt-nightrule max-[960px]:w-full">
+          {!loading && items.length === 0 && (
+            <li className="text-dt-nightmuted py-10">No deals are running today. New ones appear here as they start.</li>
+          )}
+          {board.map((p, idx) => (
+            <li key={(p && p.id) || idx} className="border-b border-dt-nightrule">
+              {loading || !p ? (
+                <div className="grid grid-cols-[128px_minmax(0,1fr)_auto] items-center gap-6 py-6 max-[960px]:grid-cols-[96px_minmax(0,1fr)] max-[960px]:gap-4" aria-hidden="true">
+                  <div className={cx(stage, "!rounded-[10px] w-32 aspect-square max-[960px]:w-24")} />
+                  <div className={cx(skel, skelLine, "!bg-dt-night2")} />
+                </div>
+              ) : (
+                <article className="grid grid-cols-[128px_minmax(0,1fr)_auto] items-center gap-6 py-6 max-[960px]:grid-cols-[96px_minmax(0,1fr)] max-[960px]:gap-4">
+                  <Link
+                    href={`/product/${p.id}`}
+                    className={cx(stage, "!rounded-[10px] w-32 aspect-square max-[960px]:w-24")}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                  >
+                    <Image src={p.image} alt="" fill loading="lazy" sizes="128px" />
+                  </Link>
+                  <Link
+                    href={`/product/${p.id}`}
+                    className="group relative block rounded-[10px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-dt-focusnight focus-visible:outline-offset-[3px]"
+                  >
+                    <ProductName
+                      name={p.name}
+                      max={56}
+                      className={cx(nameText, "leading-[1.4] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-[0.25em]")}
+                    />
+                    <p className="mt-1 mb-0 text-dt-nightmuted text-dt-sm">
+                      {[p.subtitle, p.rating > 0 ? `rated ${p.rating.toFixed(1)} of 5` : ""].filter(Boolean).join(", ")}
+                    </p>
+                  </Link>
+                  <div className="flex flex-col items-end gap-2 text-right max-[960px]:col-span-full max-[960px]:flex-row max-[960px]:flex-wrap max-[960px]:items-center max-[960px]:justify-between max-[960px]:text-left">
+                    <span className="font-albert font-light text-dt-figure leading-none tracking-[-0.03em] tabular-nums whitespace-nowrap max-[960px]:text-dt-section">
+                      Rs {formatRs(p.price)}
+                    </span>
+                    {p.before > p.price && (
+                      <>
+                        <span className="text-dt-nightmuted text-dt-sm whitespace-nowrap">
+                          MRP <s className="tabular-nums">Rs {formatRs(p.before)}</s>
+                        </span>
+                        <span className="text-dt-accent text-dt-sm font-semibold whitespace-nowrap">You save Rs {formatRs(p.before - p.price)}</span>
+                      </>
+                    )}
+                    <button type="button" className={btnNight} onClick={(e) => handleAdd(e, p)} disabled={!p.in_stock}>
+                      {p.in_stock ? "Add to cart" : "Out of stock"}
+                    </button>
+                  </div>
+                </article>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        <SecondBanners />
       </div>
     </section>
   );
