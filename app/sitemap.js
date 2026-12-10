@@ -1,7 +1,8 @@
+import { SITE_URL, POLICY_UPDATED } from "@/lib/site";
 // app/sitemap.js
 // Dynamic sitemap for Next.js App Router
 
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://example.com").replace(/\/$/, "");
+const SITE = (SITE_URL).replace(/\/$/, "");
 const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL || "";
 
 /**
@@ -39,26 +40,19 @@ function toDate(val) {
 }
 
 export default async function sitemap() {
-  // Static pages you want indexed
+  // Shop pages, then help and policy pages (their date is when the policies last changed)
   const staticPages = [
     { path: "/", priority: 1.0, changeFrequency: "daily" },
     { path: "/store", priority: 0.9, changeFrequency: "daily" },
-    { path: "/deals", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/deals", priority: 0.8, changeFrequency: "daily" },
+    { path: "/custom-pc-in-nepal", priority: 0.7, changeFrequency: "weekly" },
     { path: "/blog", priority: 0.7, changeFrequency: "weekly" },
-    { path: "/cpc", priority: 0.6, changeFrequency: "monthly" },
-    { path: "/search", priority: 0.5, changeFrequency: "weekly" },
-    { path: "/tracking", priority: 0.4, changeFrequency: "weekly" },
+    { path: "/tracking", priority: 0.4, changeFrequency: "yearly" },
   ];
+  const infoPages = ["/about", "/contact", "/faq", "/shipping", "/returns", "/warranty", "/privacy", "/terms"];
 
-  // Known top-level categories in the app (sync with CatBar)
-  const categories = [
-    "laptop",
-    "smartphone",
-    "keyboard",
-    "headphone",
-    "accessories",
-    "gadgets",
-  ];
+  // Top-level categories (same as the homepage's "Shop by category")
+  const categories = ["laptop", "smartphone", "headphone", "smartwatch", "keyboard", "printer", "gadgets", "monitor", "accessories"];
 
   // Build base entries
   const entries = [
@@ -67,6 +61,12 @@ export default async function sitemap() {
       lastModified: new Date(),
       changeFrequency,
       priority,
+    })),
+    ...infoPages.map((path) => ({
+      url: `${SITE}${path}`,
+      lastModified: new Date(`${POLICY_UPDATED}T00:00:00Z`),
+      changeFrequency: "monthly",
+      priority: path === "/contact" || path === "/faq" ? 0.6 : 0.4,
     })),
     ...categories.map((cat) => ({
       url: `${SITE}/${cat}`,

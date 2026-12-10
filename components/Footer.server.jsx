@@ -1,137 +1,184 @@
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowUpRight, PackageSearch } from "lucide-react";
+import { fontVars } from "@/components/home/fonts";
+import { cx, wrap } from "@/components/home/tw";
+import { STORES, SOCIALS } from "@/components/home/contact";
+
+const focus =
+  "rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-dt-focusblack focus-visible:outline-offset-[3px]";
+const link = cx(
+  "text-dt-onblackmuted hover:text-dt-onblack transition-colors duration-150 motion-reduce:transition-none",
+  focus,
+);
+const colHead =
+  "m-0 mb-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-[oklch(62%_0.01_250)]";
+
+const SHOP = [
+  { label: "Laptops", href: "/laptop" },
+  { label: "Smartphones", href: "/smartphone" },
+  { label: "Accessories", href: "/accessories" },
+  { label: "Deals", href: "/deals" },
+  { label: "Custom PC", href: "/custom-pc-in-nepal" },
+  { label: "All products", href: "/store" },
+];
+
+const HELP = [
+  { label: "Track an order", href: "/tracking" },
+  { label: "Delivery", href: "/shipping" },
+  { label: "Returns & refunds", href: "/returns" },
+  { label: "Warranty", href: "/warranty" },
+  { label: "FAQ", href: "/faq" },
+  { label: "Contact us", href: "/contact" },
+];
+
+const LEGAL = [
+  { label: "About us", href: "/about" },
+  { label: "Tech blog", href: "/blog" },
+  { label: "Privacy policy", href: "/privacy" },
+  { label: "Terms of service", href: "/terms" },
+];
+
+function Column({ title, links }) {
+  return (
+    <nav aria-label={title} className="block">
+      <h2 className={colHead}>{title}</h2>
+      <ul className="m-0 p-0 list-none grid gap-2.5">
+        {links.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href} className={link}>
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-  const LINKEDIN_URL = process.env.NEXT_PUBLIC_LINKEDIN_URL || "https://www.linkedin.com/company/digitech-enterprises";
-  const X_URL = process.env.NEXT_PUBLIC_X_URL || "https://x.com/digitech_nepal";
-  const YOUTUBE_URL = process.env.NEXT_PUBLIC_YOUTUBE_URL || "https://www.youtube.com/@digitech_nepal";
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="relative bg-black text-gray-300 overflow-hidden">
-      {/* Animated gradient background */}
+    <footer
+      className={cx(
+        fontVars,
+        "font-albert bg-dt-black text-dt-onblack text-dt-sm leading-normal antialiased",
+      )}
+    >
+      <div className={cx(wrap, "py-12 max-[640px]:py-10")}>
+        <div className="grid grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] gap-x-10 gap-y-10 max-[960px]:grid-cols-4 max-[960px]:gap-x-6 max-[640px]:grid-cols-2">
+          {/* Brand */}
+          <div className="max-[960px]:col-span-4 max-[640px]:col-span-2">
+            <Link
+              href="/"
+              className={cx("inline-block", focus)}
+              aria-label="Digitech home"
+            >
+              <Image
+                src="/images/digi.png"
+                alt=""
+                width={632}
+                height={290}
+                className="w-[104px] h-auto"
+              />
+            </Link>
+            <p className="m-0 mt-4 max-w-[34ch] text-dt-onblackmuted text-pretty">
+              Genuine laptops, phones and accessories with official warranty.
+              Cash on delivery across Nepal.
+            </p>
+            <Link
+              href="/tracking"
+              className={cx(
+                "group mt-6 inline-flex items-center gap-2 h-10 pl-3.5 pr-4 rounded-full border border-dt-blackrule text-dt-onblack font-semibold",
+                "hover:bg-dt-orange hover:border-dt-orange hover:text-dt-ink transition-colors duration-200 motion-reduce:transition-none",
+                focus,
+              )}
+            >
+              <PackageSearch
+                size={16}
+                aria-hidden="true"
+                className="text-dt-orange group-hover:text-dt-ink"
+              />
+              Track your order
+            </Link>
+          </div>
 
-      <div className="relative z-10">
-        {/* Newsletter Section */}
-        <div className="border-b border-gray-800/50 backdrop-blur-sm bg-black/40 px-6 py-16">
-          <div className="container mx-auto">
-            <div className="max-w-2xl">
-              <p className="text-xs uppercase tracking-widest text-gray-500 mb-3"> Stay Connected</p>
-              <h3 className="text-3xl md:text-4xl font-bold text-white mb-4 font-mono">
-                Get Early Access to Deals
-              </h3>
-              <p className="text-gray-400 mb-6 text-sm leading-relaxed">
-                Subscribe to our tech updates and be the first to know about new arrivals, exclusive drops, and insider events.
-              </p>
-              <form className="flex flex-col sm:flex-row gap-3 max-w-md">
-                <label htmlFor="newsletter" className="sr-only">Email address</label>
-                <input
-                  id="newsletter"
-                  type="email"
-                  placeholder="your@email.com"
-                  className="flex-1 px-4 py-3 text-sm bg-white/5 border border-gray-700/50 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-blue-500/50 focus:bg-white/10 transition-all backdrop-blur"
-                  required
-                />
-                <button 
-                  type="submit" 
-                  className="px-6 py-3 text-sm font-semibold text-white border-blue-400/50 rounded-lg hover:from-blue-500 hover:to-purple-500 transition-all duration-300 whitespace-nowrap border hover:border-blue-400/70 hover:shadow-lg hover:shadow-blue-500/20"
-                >
-                  Subscribe
-                </button>
-              </form>
+          <Column title="Shop" links={SHOP} />
+          <Column title="Help" links={HELP} />
+
+          {/* Visit and follow */}
+          <div className="max-[960px]:col-span-2 grid gap-7 max-[960px]:grid-cols-2 max-[960px]:gap-x-6">
+            <div>
+              <h2 className={colHead}>Visit us</h2>
+              <ul className="m-0 p-0 list-none grid gap-2.5">
+                {STORES.map((s) => (
+                  <li key={s.label}>
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={cx(link, "inline-flex items-center gap-1")}
+                    >
+                      {s.label}
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                      <span className="sr-only">
+                        {" "}
+                        store on Google Maps (opens in a new tab)
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h2 className={colHead}>Follow</h2>
+              <ul className="m-0 p-0 list-none flex flex-wrap gap-2">
+                {SOCIALS.map(({ label, href, Icon }) => (
+                  <li key={label}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${label} (opens in a new tab)`}
+                      className={cx(
+                        "inline-grid place-items-center w-9 h-9 rounded-full bg-dt-black2 text-dt-onblackmuted",
+                        "hover:bg-dt-onblack hover:text-dt-ink transition-colors duration-150 motion-reduce:transition-none",
+                        focus,
+                      )}
+                    >
+                      <Icon size={15} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Main Footer Content */}
-        <div className="px-6 py-16 backdrop-blur-sm">
-          <div className="container mx-auto">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
-              {/* Shop */}
-              <div>
-                <p className="text-xs uppercase tracking-widest text-gray-500 mb-4"> Shop</p>
-                <ul className="space-y-3">
-                  <li><a href="/store" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">All Products</a></li>
-                  <li><a href="/deals" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Deals & Offers</a></li>
-                  <li><a href="/cpc" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Custom PC Builder</a></li>
-                </ul>
-              </div>
-
-              {/* Support */}
-              <div>
-                <p className="text-xs uppercase tracking-widest text-gray-500 mb-4"> Support</p>
-                <ul className="space-y-3">
-                  <li><a href="/auth/login" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">My Account</a></li>
-                  <li><a href="#" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Warranty Info</a></li>
-                  <li><a href="#" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Return Policy</a></li>
-                </ul>
-              </div>
-
-              {/* Company */}
-              <div>
-                <p className="text-xs uppercase tracking-widest text-gray-500 mb-4"> Company</p>
-                <ul className="space-y-3">
-                  <li><a href="/blog" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Tech Blog</a></li>
-                  <li><a href="#" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">About Us</a></li>
-                  <li><a href="#" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Contact</a></li>
-                </ul>
-              </div>
-
-              {/* Socials */}
-              <div>
-                <p className="text-xs uppercase tracking-widest text-gray-500 mb-4">/ Follow</p>
-                <ul className="space-y-3">
-                  {X_URL && (
-                    <li>
-                      <a href={X_URL} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Twitter/X</a>
-                    </li>
-                  )}
-                  <li>
-                    <a href="https://www.facebook.com/profile.php?id=100084059293096" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Facebook</a>
-                  </li>
-                  <li>
-                    <a href="https://instagram.com/dgtech_nepal" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">Instagram</a>
-                  </li>
-                  {LINKEDIN_URL && (
-                    <li>
-                      <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">LinkedIn</a>
-                    </li>
-                  )}
-                  {YOUTUBE_URL && (
-                    <li>
-                      <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400 text-sm transition-colors font-light">YouTube</a>
-                    </li>
-                  )}
-                </ul>
-              </div>
-            </div>
-
-            {/* Divider with glow */}
-            <div className="h-px bg-gradient-to-r from-transparent via-gray-700/50 to-transparent mb-12"></div>
-
-            {/* Bottom Section */}
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-              <div className="flex items-center gap-4">
-                <p className="text-xs text-gray-600">© {currentYear} Digitech Enterprises</p>
-                <div className="hidden md:flex items-center gap-3 text-xs">
-                  <span className="inline-flex items-center gap-1">
-                    <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                    <span className="text-gray-500">Online</span>
-                  </span>
-                  <span className="text-gray-700">•</span>
-                  <span className="text-gray-500">Best Price Guaranteed</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-4">
-                <a href="#" className="text-xs text-gray-500 hover:text-gray-300 transition-colors">Privacy Policy</a>
-                <span className="text-gray-700">•</span>
-                <a href="#" className="text-xs text-gray-500 hover:text-gray-300 transition-colors">Terms of Service</a>
-              </div>
-            </div>
-          </div>
+      <div className="border-t border-dt-blackrule">
+        <div
+          className={cx(
+            wrap,
+            "py-5 flex items-center justify-between gap-x-6 gap-y-2 flex-wrap text-xs text-[oklch(62%_0.01_250)]",
+          )}
+        >
+          <p className="m-0">© {year} Digitech Enterprises</p>
+          <nav aria-label="Company and legal" className="block">
+            <ul className="m-0 p-0 list-none flex flex-wrap gap-x-5 gap-y-2">
+              {LEGAL.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={cx("hover:text-dt-onblack", focus)}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-
-        {/* Tech accent line */}
-        <div className="h-px bg-gradient-to-r from-blue-600/0 via-blue-600/50 to-blue-600/0"></div>
       </div>
     </footer>
   );
 }
-  

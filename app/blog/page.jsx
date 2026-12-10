@@ -1,6 +1,7 @@
 import BlackNavBar from '@/components/blackNavbar';
 import BlogsView from '@/components/blog/blogView';
 import Footer from '@/components/Footer.server';
+import { SITE_URL } from '@/lib/site';
 
 export const revalidate = 30; // Cache the blog index for 30 seconds
 
@@ -8,6 +9,7 @@ export const metadata = {
   title: 'Tech Blog & News | Digitech Enterprises Nepal - Expert Reviews & Tips',
   description: 'Discover latest tech news, laptop reviews, smartphone guides, and expert tech tips from Nepal\'s leading tech store. Fast-loading, SEO-optimized content for tech enthusiasts.',
   keywords: 'tech blog Nepal, laptop reviews, smartphone news, tech tips, buying guides, tech reviews, digitech blog',
+  alternates: { canonical: '/blog' },
   openGraph: {
     title: 'Tech Blog & News | Digitech Enterprises',
     description: 'Expert tech reviews, news, and buying guides from Nepal\'s leading tech store.',
@@ -27,7 +29,7 @@ function BlogCollectionSchema() {
     '@type': 'CollectionPage',
     'name': 'Tech Blog & News',
     'description': 'Latest tech news, product reviews, buying guides, and tips from Nepal\'s leading tech store.',
-    'url': 'https://www.dgtechcm.np/blog',
+    'url': `${SITE_URL}/blog`,
   };
 }
 

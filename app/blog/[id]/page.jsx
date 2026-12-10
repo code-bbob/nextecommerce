@@ -20,6 +20,7 @@ export async function generateMetadata({ params }) {
         
         return {
           title: `${title} | Digitech Blog`,
+          alternates: { canonical: `/blog/${id}` },
           description: description,
           keywords: keywords,
           authors: post.author ? [{ name: post.author }] : undefined,

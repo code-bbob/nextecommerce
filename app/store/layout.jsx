@@ -1,9 +1,10 @@
+import { SITE_URL } from "@/lib/site";
 export const dynamic = "force-static";
 
 export const metadata = {
   title: "Shop All Products | Digitech Enterprises Nepal",
   description:
-    "Browse our complete collection of laptops, smartphones, and accessories in Nepal. EMI available, authorized brands, official warranties. Fast delivery in Kathmandu & Pokhara.",
+    "Browse our complete collection of laptops, smartphones, and accessories in Nepal. Authorised brands, official warranty, cash on delivery across Nepal.",
   keywords: [
     "shop laptops Nepal",
     "buy smartphones Nepal",
@@ -20,7 +21,7 @@ export const metadata = {
   openGraph: {
     title: "Buy Laptops & Smartphones in Nepal | Store",
     description:
-      "Browse laptops, smartphones, and accessories in Nepal. Fast Kathmandu & Pokhara delivery. Authorized brands, EMI and warranties.",
+      "Browse laptops, smartphones, and accessories in Nepal. Authorised brands, official warranty, cash on delivery across Nepal.",
     url: "/store",
     type: "website",
     locale: "en_NP",
@@ -29,12 +30,12 @@ export const metadata = {
     card: "summary_large_image",
     title: "Buy Laptops & Smartphones in Nepal | Store",
     description:
-      "Browse laptops, smartphones, and accessories in Nepal. Fast Kathmandu & Pokhara delivery.",
+      "Browse laptops, smartphones, and accessories in Nepal. Cash on delivery across Nepal.",
   },
 };
 
 export default function StoreLayout({ children }) {
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://example.com";
+  const site = SITE_URL;
   const json = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

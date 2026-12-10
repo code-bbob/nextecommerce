@@ -7,12 +7,15 @@ import { useSelector, useDispatch } from "react-redux";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import fetchResult from "@/utils/fetchResult";
-import { fetchCartFromServer, clearCart } from "@/redux/cartSlice";
-import { resetCheckout } from "@/redux/checkoutSlice";
+import { fetchCartFromServer, clearCart, setCart } from "@/redux/cartSlice";
+import { resetCheckout, updateShippingCost } from "@/redux/checkoutSlice";
+import { zoneFor } from "@/lib/delivery";
+import { track, gaItem } from "@/lib/analytics";
 import CheckoutShell, { Panel, ReviewRow, focus } from "@/components/checkout/CheckoutShell";
 import { cx, btn, btnDark, btnQuiet } from "@/components/home/tw";
 import toast from "react-hot-toast";
-import { clearLocalCart } from "@/utils/localCart";
+import { clearLocalCart, setLocalCart } from "@/utils/localCart";
+import { rememberOrder } from "@/utils/trackingApi";
 
 // Validation schema for required fields
 const validateCheckoutData = (data) => {
@@ -64,6 +67,12 @@ export default function PaymentPage() {
 
   const { subtotal, shippingCost, discount, email, shippingAddress, shippingMethod, phone, couponCode } = checkout;
   const total = subtotal + shippingCost - discount;
+
+  // Keep the charge in step with the address if it changed after the delivery step
+  const zoneCost = zoneFor(shippingAddress.city, shippingAddress.municipality).cost;
+  useEffect(() => {
+    if (shippingMethod && shippingCost !== zoneCost) dispatch(updateShippingCost(zoneCost));
+  }, [shippingMethod, shippingCost, zoneCost, dispatch]);
   const [paymentMethod, setPaymentMethod] = useState("cod");
   const [loading, setLoading] = useState(false);
   const [validationErrors, setValidationErrors] = useState([]);
@@ -148,6 +157,19 @@ export default function PaymentPage() {
 
       if (!res.ok) {
         const errorData = await res.json();
+
+        // Prices moved since these were added (or an auction price no longer holds): show the current ones
+        if (res.status === 409 && errorData?.price_changed) {
+          const repriced = withServerPrices(cartItems, errorData.items || []);
+          if (isLoggedIn) {
+            await dispatch(fetchCartFromServer());
+          } else {
+            dispatch(setCart(repriced));
+            setLocalCart(repriced);
+          }
+          toast.error(errorData.detail, { duration: 6000 });
+          return;
+        }
         
         // Check for auction-specific errors
         if (errorData?.auction_errors && errorData.auction_errors.length > 0) {
@@ -165,9 +187,21 @@ export default function PaymentPage() {
 
       // Show the confirmation straight away, from a copy taken before the cart and checkout are cleared
       const order = await res.json().catch(() => null);
+      if (order?.id) rememberOrder({ id: order.id, headline: "Order placed", state: "active" });
+      if (order?.id) {
+        const d = order.delivery || {};
+        track("purchase", {
+          transaction_id: order.id,
+          currency: "NPR",
+          value: (d.payment_amount ?? total) - (d.shipping_cost ?? shippingCost),
+          shipping: d.shipping_cost ?? shippingCost,
+          coupon: couponCode || undefined,
+          items: cartItems.map((i) => gaItem(i)),
+        });
+      }
       setPlaced({
         id: order?.id ?? null,
-        total,
+        total: order?.delivery?.payment_amount ?? total,
         email,
         phone,
         name: [shippingAddress.firstName, shippingAddress.lastName].filter(Boolean).join(" "),
@@ -452,4 +486,14 @@ export default function PaymentPage() {
       )}
     </CheckoutShell>
   );
+}
+
+// Cart lines rebuilt from the server's pricing, keeping each line's name and image
+function withServerPrices(cartItems, lines) {
+  const key = (i) =>
+    [i.product_id, i.selected_color_id ?? i.color ?? "", i.selected_variant_id ?? i.variant_id ?? ""].map(String).join("|");
+  return lines.map((line) => {
+    const template = cartItems.find((i) => key(i) === key(line)) || {};
+    return { ...template, ...line, price: line.price, quantity: line.quantity, isAuctionPrice: Boolean(line.isAuctionPrice) };
+  });
 }

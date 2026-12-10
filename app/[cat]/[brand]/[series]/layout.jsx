@@ -1,11 +1,16 @@
 export const dynamic = "force-static";
 
+import { SITE_URL, humanize } from "@/lib/site";
+
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd.server";
 
 export async function generateMetadata({ params }) {
-  const { cat, brand, series } = params || {};
-  const title = `${brand} ${series} ${cat} in Nepal | Buy Online`;
-  const description = `Find ${brand} ${series} ${cat} in Nepal at Digitech Enterprises. Fast delivery to Kathmandu & Pokhara. Official warranties & EMI.`;
+  const { cat: catSlug, brand: brandSlug, series: seriesSlug } = (await params) || {};
+  const cat = humanize(catSlug);
+  const brand = humanize(brandSlug);
+  const series = humanize(seriesSlug);
+  const title = `${brand} ${series} Price in Nepal | Digitech`;
+  const description = `Find ${brand} ${series} ${cat} in Nepal at Digitech Enterprises. Genuine, with official warranty and cash on delivery across Nepal.`;
   const keywords = [
     `${brand} ${series} ${cat} Nepal`,
     `${brand} ${series} ${cat} Kathmandu`,
@@ -15,8 +20,7 @@ export async function generateMetadata({ params }) {
     "buy laptops Nepal",
     "laptop accessories Nepal",
   ];
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://example.com";
-  const url = `${site}/${cat}/${brand}/${series}`;
+  const url = `/${catSlug}/${brandSlug}/${seriesSlug}`;
   return {
     title,
     description,
@@ -27,17 +31,16 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default function SeriesLayout({ children, params }) {
-  const { cat, brand, series } = params || {};
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://example.com";
+export default async function SeriesLayout({ children, params }) {
+  const p = (await params) || {};
   return (
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", item: site },
-          { name: String(cat), item: `${site}/${cat}` },
-          { name: String(brand), item: `${site}/${cat}/${brand}` },
-          { name: String(series), item: `${site}/${cat}/${brand}/${series}` },
+          { name: "Home", item: SITE_URL },
+          { name: humanize(p.cat), item: `${SITE_URL}/${p.cat}` },
+          { name: humanize(p.brand), item: `${SITE_URL}/${p.cat}/${p.brand}` },
+          { name: humanize(p.series), item: `${SITE_URL}/${p.cat}/${p.brand}/${p.series}` },
         ]}
       />
       {children}

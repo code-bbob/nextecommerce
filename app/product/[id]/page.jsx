@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+import { plainText } from "@/lib/seo";
 // app/product/[id]/page.jsx
 import BlackNavBar from "@/components/blackNavbar";
 import Footer from "@/components/Footer.server";
@@ -37,14 +39,17 @@ export async function generateMetadata({ params }) {
     const product = await getProduct(id);
     if (!product) {
       return {
-        title: "Product Not Found",
+        title: "Product not found | Digitech",
         description: "The product you are looking for does not exist.",
       };
     }
     
-    const site = process.env.NEXT_PUBLIC_SITE_URL || "https://example.com";
-    const title = `${product.name} in Nepal | Buy Online`;
-    const description = product.meta_description || product.description;
+    const site = SITE_URL;
+    const title = `${product.name} Price in Nepal | Digitech`;
+    const price = Number(String(product.price ?? "").replace(/[^0-9.]/g, ""));
+    const description =
+      plainText(product.meta_description || product.description, 158) ||
+      `Buy ${product.name} in Nepal${price ? ` at Rs ${price.toLocaleString("en-IN")}` : ""} with official warranty. Cash on delivery across Nepal.`;
     const keywords = [
       ...(Array.isArray(product.meta_keywords) ? product.meta_keywords : []),
       `${product.name} price in Nepal`,
@@ -58,7 +63,7 @@ export async function generateMetadata({ params }) {
       title,
       description,
       keywords,
-      alternates: { canonical: `${site}/product/${id}` },
+      alternates: { canonical: `/product/${id}` },
       openGraph: {
         title,
         description,
@@ -82,7 +87,7 @@ export async function generateMetadata({ params }) {
   } catch (error) {
     console.error("Error generating metadata:", error);
     return {
-      title: "Product",
+      title: "Product | Digitech",
       description: "Product details page",
     };
   }
@@ -142,7 +147,7 @@ export default async function ProductPage({ params }) {
     notFound();
   }
   
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://example.com";
+  const site = SITE_URL;
   return (
     <div className={cx(fontVars, "min-h-screen bg-dt-paper text-dt-ink font-albert max-[1024px]:pb-[74px]")}>
       <BlackNavBar color="inherit"/>

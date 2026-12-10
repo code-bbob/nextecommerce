@@ -235,3 +235,9 @@ h1, h2, h3, h4, h5, h6 {
     -moz-appearance: textfield;
   }
 }
+/* Smooth jumps to in-page sections (contents links); off for people who prefer less motion */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

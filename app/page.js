@@ -18,11 +18,11 @@ export const revalidate = 3600;
 export async function generateMetadata() {
   return {
     title:
-      "Buy Laptops & Smartphones on EMI in Nepal | Digitech Enterprises",
+      "Buy Laptops & Smartphones in Nepal | Digitech Enterprises",
     description:
-      "Nepal's most trusted tech store offering laptops, smartphones & accessories on EMI. Authorized brands, genuine products, official warranties. Fast delivery in Kathmandu & Pokhara. Shop now!",
+      "Genuine laptops, smartphones & accessories from authorised brands, with official warranty. Cash on delivery across Nepal, 1–2 day delivery in the Kathmandu valley.",
     keywords:
-      "Digitech Enterprises, Digitech Nepal, Laptops on EMI, Mobile phones on EMI, buy laptops Nepal, smartphones Kathmandu",
+      "Digitech Enterprises, Digitech Nepal, laptop price in Nepal, mobile price in Nepal, buy laptops Nepal, smartphones Kathmandu",
   };
 }
 

@@ -11,15 +11,14 @@ import CheckoutShell, { Panel, ReviewRow, focus } from "@/components/checkout/Ch
 import { cx, btn } from "@/components/home/tw";
 import { useRouter } from "next/navigation";
 
-const shippingMethods = [
-  // { id: "Urgent", name: "Urgent", price: 100, duration: "Same day" },
-  { id: "standard", name: "Standard", price: 100, duration: "1 to 2 business days" },
-];
+import { zoneFor } from "@/lib/delivery";
+import { track, gaItem, itemsValue } from "@/lib/analytics";
 
 export default function ShippingPage() {
   const dispatch = useDispatch();
   const router = useRouter();
   const checkout = useSelector((state) => state.checkout);
+  const cartItems = useSelector((state) => state.cart.items);
 
   useEffect(() => {
     if (!checkout.email || !checkout.shippingAddress.address) {
@@ -27,15 +26,25 @@ export default function ShippingPage() {
     }
   }, [checkout.email, checkout.shippingAddress.address, router]);
 
+  const addr = checkout.shippingAddress;
+  // The charge depends on where it's going; the server applies the same table to the order
+  const zone = zoneFor(addr.city, addr.municipality);
+  const shippingMethods = [
+    {
+      id: "standard",
+      name: "Standard",
+      price: zone.cost,
+      duration: zone.eta ? `${zone.label} · ${zone.eta}` : `${zone.label} · by courier, we'll confirm the date when we call`,
+    },
+  ];
   const [selectedMethod, setSelectedMethod] = useState(checkout.shippingMethod || "standard");
-  const [selectedCost, setSelectedCost] = useState(checkout.shippingCost || 100);
+  const selectedCost = shippingMethods.find((m) => m.id === selectedMethod)?.price ?? zone.cost;
 
   useEffect(() => {
     dispatch(updateShippingMethod(selectedMethod));
     dispatch(updateShippingCost(selectedCost));
   }, [selectedMethod, selectedCost, dispatch]);
 
-  const addr = checkout.shippingAddress;
   const shipTo = [addr.address, addr.apartment, addr.city].filter(Boolean).join(", ");
   const name = [addr.firstName, addr.lastName].filter(Boolean).join(" ");
 
@@ -66,10 +75,7 @@ export default function ShippingPage() {
                     name="shipping"
                     value={method.id}
                     checked={checked}
-                    onChange={() => {
-                      setSelectedMethod(method.id);
-                      setSelectedCost(method.price);
-                    }}
+                    onChange={() => setSelectedMethod(method.id)}
                     className="sr-only"
                   />
                   <span aria-hidden="true" className={cx("inline-grid place-items-center w-5 h-5 rounded-full ring-2 flex-none", checked ? "ring-dt-ink" : "ring-dt-rule")}>
@@ -85,6 +91,10 @@ export default function ShippingPage() {
               );
             })}
           </fieldset>
+          <p className="m-0 mt-4 text-dt-sm text-dt-ink2">
+            Delivery is Rs 100 in the valley, Rs 170 to Pokhara, Butwal and Narayanghat, and Rs 200 elsewhere.{" "}
+            <Link href="/shipping" className={cx("underline underline-offset-2 hover:text-dt-ink", focus)}>Delivery details</Link>
+          </p>
         </Panel>
 
         <div className="flex items-center justify-between gap-4 mt-4 max-[640px]:flex-col-reverse max-[640px]:items-stretch">
@@ -92,7 +102,17 @@ export default function ShippingPage() {
             <ChevronLeft size={16} aria-hidden="true" />
             Back to information
           </Link>
-          <Link href="/checkout/payment" className={cx(btn, "!min-h-14 !px-8 !text-base max-[640px]:w-full")}>
+          <Link
+            href="/checkout/payment"
+            onClick={() =>
+              track("add_shipping_info", {
+                currency: "NPR",
+                value: itemsValue(cartItems),
+                shipping_tier: zone.label,
+                items: cartItems.map((i) => gaItem(i)),
+              })
+            }
+            className={cx(btn, "!min-h-14 !px-8 !text-base max-[640px]:w-full")}>
             Continue to payment
             <ArrowRight size={18} aria-hidden="true" />
           </Link>

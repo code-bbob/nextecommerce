@@ -10,6 +10,7 @@ export const metadata = {
   title: 'Custom PC Builder Nepal | Build Your Dream PC from Rs. 50,000 | Digitech',
   description: 'Build your dream custom PC in Nepal with premium components. Expert assembly, best prices, genuine parts. Gaming PCs, workstations & more. Starting at Rs. 50,000. Visit Digitech today!',
   keywords: 'Custom PC Nepal, PC builder Nepal, gaming PC Nepal, custom computer Kathmandu, PC assembly Nepal, Digitech custom PC',
+  alternates: { canonical: '/custom-pc-in-nepal' },
 }
 
 export default function Home() {

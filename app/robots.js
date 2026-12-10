@@ -1,7 +1,7 @@
 // app/robots.js
 // Dynamic robots.txt for Next.js App Router with blog prioritization
 
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.dgtechcm.np").replace(/\/$/, "");
+import { SITE_URL as SITE } from "@/lib/site";
 
 export default function robots() {
   return {

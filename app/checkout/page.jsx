@@ -15,10 +15,18 @@ import { ArrowRight, ChevronLeft } from "lucide-react";
 import CheckoutShell, { Panel, Field, focus } from "@/components/checkout/CheckoutShell";
 import { cx, btn } from "@/components/home/tw";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { track, gaItem, itemsValue } from "@/lib/analytics";
 
 export default function CheckoutPage() {
   const dispatch = useDispatch();
   const checkout = useSelector((state) => state.checkout);
+  const cartItems = useSelector((state) => state.cart.items);
+  const hasItems = cartItems.length > 0;
+  useEffect(() => {
+    if (hasItems) track("begin_checkout", { currency: "NPR", value: itemsValue(cartItems), items: cartItems.map((i) => gaItem(i)) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasItems]);
   const router = useRouter();
 
   const {

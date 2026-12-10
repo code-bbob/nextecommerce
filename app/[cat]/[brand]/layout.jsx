@@ -1,11 +1,15 @@
 export const dynamic = "force-static";
 
+import { SITE_URL, humanize } from "@/lib/site";
+
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd.server";
 
 export async function generateMetadata({ params }) {
-  const { cat, brand } = params || {};
-  const title = `${brand} ${cat} in Nepal | Buy ${brand} ${cat}`;
-  const description = `Shop ${brand} ${cat} at Digitech Enterprises. Buy in Nepal with fast delivery in Kathmandu and Pokhara. Official warranties & EMI.`;
+  const { cat: catSlug, brand: brandSlug } = (await params) || {};
+  const cat = humanize(catSlug);
+  const brand = humanize(brandSlug);
+  const title = `${brand} ${cat} Price in Nepal | Digitech`;
+  const description = `Shop ${brand} ${cat} at Digitech Enterprises. Genuine, with official warranty and cash on delivery across Nepal.`;
   const keywords = [
     `${brand} ${cat} Nepal`,
     `${brand} ${cat} Kathmandu`,
@@ -15,8 +19,7 @@ export async function generateMetadata({ params }) {
     "buy laptops Nepal",
     "laptop accessories Nepal",
   ];
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://example.com";
-  const url = `${site}/${cat}/${brand}`;
+  const url = `/${catSlug}/${brandSlug}`;
   return {
     title,
     description,
@@ -27,16 +30,15 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default function BrandLayout({ children, params }) {
-  const { cat, brand } = params || {};
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://example.com";
+export default async function BrandLayout({ children, params }) {
+  const p = (await params) || {};
   return (
     <>
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", item: site },
-          { name: String(cat), item: `${site}/${cat}` },
-          { name: String(brand), item: `${site}/${cat}/${brand}` },
+          { name: "Home", item: SITE_URL },
+          { name: humanize(p.cat), item: `${SITE_URL}/${p.cat}` },
+          { name: humanize(p.brand), item: `${SITE_URL}/${p.cat}/${p.brand}` },
         ]}
       />
       {children}

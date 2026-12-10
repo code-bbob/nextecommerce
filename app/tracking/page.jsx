@@ -1,73 +1,78 @@
-"use client";
-import { useState, Suspense } from "react";
-import { useRouter } from "next/navigation";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Search } from "lucide-react";
 import BlackNavBar from "@/components/blackNavbar";
+import Footer from "@/components/Footer.server";
+import { fontVars } from "@/components/home/fonts";
+import { cx } from "@/components/home/tw";
+import { TrackOrderForm, OrderShortcuts } from "@/components/tracking/TrackOrder.client";
+
+export const metadata = {
+  title: "Track Your Order | Digitech Enterprises",
+  description: "Check where your Digitech order is: enter your order number and phone to see live status, delivery estimate and every update.",
+  alternates: { canonical: "/tracking" },
+};
+
+const HOW = [
+  { title: "Order placed", body: "You'll see your order number straight away. Keep it handy." },
+  { title: "Confirmed", body: "We call to confirm your order and address, usually within a few hours." },
+  { title: "Dispatched", body: "It's packed, sealed and handed to our delivery team." },
+  { title: "Out for delivery", body: "Our rider calls before arriving. Keep your phone close." },
+  { title: "Delivered", body: "Check the item, then pay in cash. Keep your invoice for the warranty." },
+];
 
 export default function TrackingPage() {
-    const [orderId, setOrderId] = useState("");
-    const [loading, setLoading] = useState(false);
-    const router = useRouter();
+  return (
+    <div className="bg-dt-paper">
+      <BlackNavBar color="white" />
+      <main
+        id="main"
+        className={cx(fontVars, "min-h-screen bg-dt-paper text-dt-ink font-albert text-dt-md leading-[1.55] antialiased [font-synthesis:none]")}
+      >
+        <div className="w-full max-w-[1200px] mx-auto px-8 pt-16 pb-24 grid grid-cols-[minmax(0,1fr)_460px] gap-16 items-start max-[1024px]:grid-cols-1 max-[1024px]:gap-10 max-[640px]:px-4 max-[640px]:pt-10 max-[640px]:pb-16">
+          <div className="min-w-0">
+            <p className="m-0 text-dt-sm font-semibold text-dt-ink2">Order tracking</p>
+            <h1 className="m-0 mt-3 !font-heading font-normal text-dt-section leading-[1.05] tracking-[-0.022em] max-w-[14ch] text-balance">
+              Where's my order?
+            </h1>
+            <p className="m-0 mt-4 max-w-[42ch] text-dt-md text-dt-ink2 text-pretty">
+              Enter the order number from your confirmation and the phone you ordered with. You'll see every step, as it happens.
+            </p>
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        if (!orderId.trim()) return;
-        setLoading(true);
-        router.push(`/tracking/${orderId.trim()}`);
-    };
+            <section aria-labelledby="how-h" className="mt-14 max-[1024px]:hidden">
+              <h2 id="how-h" className="m-0 !font-albert text-dt-lg font-semibold tracking-[-0.01em]">How delivery works</h2>
+              <HowList />
+            </section>
+          </div>
 
-    return (
-        <div className="min-h-screen  bg-gradient-to-br from-black via-gray-600 to-black">
-            <BlackNavBar />
-            <div className="flex items-center justify-center pt-6 md:pt-16 px-4">
-                <div className="w-full max-w-xl bg-black/60 border border-white/10 p-6 rounded-xl shadow-xl">
-                    <h1 className="text-2xl text-white font-bold mb-2 text-center">Track your order</h1>
-                    <p className="text-white/70 text-center mb-6 text-sm">Enter your Order ID to view live status and timeline.</p>
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        <label htmlFor="orderId" className="block text-white text-sm">
-                            Order ID
-                        </label>
-                        <div className="flex gap-2">
-                            <Input
-                                id="orderId"
-                                type="text"
-                                value={orderId}
-                                onChange={(e) => setOrderId(e.target.value)}
-                                placeholder="e.g. ORD-12345"
-                                required
-                            />
-                            <Suspense fallback={<div className="text-center">...</div>}>
-                                <Button type="submit" disabled={loading} className="bg-gray-800 min-w-28">
-                                    <Search className="w-4 h-4" />
-                                    {loading ? "Searching" : "Search"}
-                                </Button>
-                            </Suspense>
-                        </div>
-                    </form>
-                    <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-white/70">
-                        <Badge className="bg-white/10 border-white/20">Order placed</Badge>
-                        <Badge className="bg-white/10 border-white/20">Confirmed</Badge>
-                        <Badge className="bg-white/10 border-white/20">Verification</Badge>
-                        <Badge className="bg-white/10 border-white/20">Dispatched</Badge>
-                        <Badge className="bg-white/10 border-white/20">Out for delivery</Badge>
-                        <Badge className="bg-white/10 border-white/20">Delivered</Badge>
-                    </div>
-                </div>
-            </div>
-            <div className="text-white text-center mt-10 px-4">
-                <p className="font-semibold text-lg mb-2">How delivery works</p>
-                <ol className="list-decimal list-inside text-white/80 max-w-xl mx-auto text-sm space-y-1">
-                    <li>Order placed</li>
-                    <li>Order confirmed</li>
-                    <li>Call for verification</li>
-                    <li>Order dispatched</li>
-                    <li>Out for delivery</li>
-                    <li>Order delivered</li>
-                </ol>
-            </div>
+          <div className="flex flex-col gap-4 min-w-0">
+            <TrackOrderForm />
+            <OrderShortcuts />
+          </div>
+
+          <section aria-labelledby="how-h-sm" className="hidden max-[1024px]:block">
+            <h2 id="how-h-sm" className="m-0 !font-albert text-dt-lg font-semibold tracking-[-0.01em]">How delivery works</h2>
+            <HowList />
+          </section>
         </div>
-    );
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function HowList() {
+  return (
+    <ol className="m-0 mt-6 p-0 list-none flex flex-col">
+      {HOW.map((s, i) => (
+        <li key={s.title} className="relative flex gap-5 pb-7 last:pb-0">
+          {i < HOW.length - 1 && <span aria-hidden="true" className="absolute left-4 top-9 bottom-1 w-px bg-dt-rule" />}
+          <span className="flex-none grid place-items-center w-8 h-8 rounded-full bg-dt-white ring-1 ring-dt-rule text-xs font-bold tabular-nums">
+            {i + 1}
+          </span>
+          <div className="min-w-0 pt-1">
+            <p className="m-0 text-dt-md font-semibold leading-tight">{s.title}</p>
+            <p className="m-0 mt-1 text-dt-sm text-dt-ink2 max-w-[44ch]">{s.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
 }

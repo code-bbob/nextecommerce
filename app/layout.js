@@ -1,170 +1,140 @@
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./rocket-loader.css";
 import { Providers } from "./providers";
 import CartInitializer from "@/utils/cartInitializer";
 import ProgressBar from "@/components/ProgressBar";
 import VisitCounter from "@/components/VisitCounter";
-import { Sora, Merriweather, Outfit } from 'next/font/google'
-import { Shadows_Into_Light } from "next/font/google";
-import { Playfair_Display } from "next/font/google";
-import { Newsreader } from "next/font/google";
-import { Poppins } from "next/font/google";
-import { Suspense } from 'react';
+import Analytics from "@/components/Analytics";
+import { Sora, Outfit } from "next/font/google";
+import { Suspense } from "react";
+import { preconnect } from "react-dom";
+import { SOCIALS } from "@/components/home/contact";
+import { ADDRESS, EMAIL, PHONE_INTL, SITE_NAME, SITE_URL } from "@/lib/site";
 
-// Premium body font - Modern and clean
+// Body font for the pages not yet on the redesign
 const sora = Sora({
-  subsets: ['latin'],
-  display: 'swap',
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sora'
-})
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sora",
+});
 
-// Premium serif font - Elegant
-const merriweather = Merriweather({
-  subsets: ['latin'],
-  display: 'swap',
-  weight: ['400', '700'],
-  variable: '--font-merriweather'
-})
-
-// Premium heading font - Modern
+// Heading font (globals.css applies it to h1–h6)
 const outfit = Outfit({
-  subsets: ['latin'],
-  display: 'swap',
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-outfit'
-})
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-outfit",
+});
 
-
+const DESCRIPTION =
+  "Genuine laptops, smartphones and accessories with official warranty. Cash on delivery across Nepal, 1–2 day delivery in the Kathmandu valley.";
 
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://example.com"),
-  title: {
-    default: "Digitech Enterprises — Trusted Tech Store in Nepal",
-    template: "%s | Digitech Enterprises",
-  },
-  description:
-    "Official Digitech store in Nepal—genuine laptops, phones, and accessories. EMI options and fast delivery in Kathmandu & Pokhara.",
+  metadataBase: new URL(SITE_URL),
+  // Pages write their full title; a template here would add the brand twice
+  title: { default: `${SITE_NAME} | Trusted Tech Store in Nepal` },
+  description: DESCRIPTION,
+  applicationName: SITE_NAME,
   keywords: [
-    "Nepal laptops",
+    "laptops Nepal",
     "smartphones Nepal",
-    "buy laptops Nepal",
-    "laptop accessories Nepal",
-    "Kathmandu laptops",
-    "Pokhara smartphones",
+    "buy laptop Kathmandu",
+    "laptop price in Nepal",
+    "mobile price in Nepal",
     "tech store Nepal",
+    "Digitech Nepal",
   ],
+  // Each page sets its own canonical; a site-wide one would point every page at the homepage
   openGraph: {
     type: "website",
-    siteName: "Digitech Enterprises",
-    title: "Digitech Enterprises — Nepal’s Trusted Tech Store",
-    description:
-      "Buy laptops, smartphones, and accessories in Nepal. Fast delivery in Kathmandu and Pokhara. Authorized brands and EMI available.",
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} | Trusted Tech Store in Nepal`,
+    description: DESCRIPTION,
     url: "/",
-    images: [
-      {
-        url: "/images/digi.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Digitech Enterprises",
-      },
-    ],
+    images: [{ url: "/images/digi.jpg", width: 632, height: 290, alt: SITE_NAME }],
     locale: "en_NP",
-    alternateLocales: ["en_US"],
-  },
-  // Provide a default canonical URL and simple hreflang mappings
-  alternates: {
-    canonical: process.env.NEXT_PUBLIC_SITE_URL || "https://example.com",
-    languages: {
-      "en": "/",
-      "ne": "/ne",
-    },
   },
   twitter: {
     card: "summary_large_image",
-    title: "Digitech Enterprises — Nepal’s Trusted Tech Store",
-    description:
-      "Buy laptops, smartphones, and accessories in Nepal. Kathmandu, Pokhara delivery. EMI and official warranties.",
+    title: `${SITE_NAME} | Trusted Tech Store in Nepal`,
+    description: DESCRIPTION,
     images: ["/images/digi.jpg"],
-    site: "@digitech_nepal",
-    creator: "@digitech_nepal",
   },
+  formatDetection: { telephone: false, email: false, address: false },
+};
+
+export const viewport = {
+  themeColor: "#000000",
+};
+
+// Who we are, for search engines: the store (with its address and contacts) and the site's search box
+const siteLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ElectronicsStore",
+      "@id": `${SITE_URL}/#store`,
+      name: SITE_NAME,
+      alternateName: "Digitech",
+      url: SITE_URL,
+      logo: `${SITE_URL}/images/digi.jpg`,
+      image: `${SITE_URL}/images/digi.jpg`,
+      telephone: PHONE_INTL,
+      email: EMAIL,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: `${ADDRESS.street} (${ADDRESS.landmark})`,
+        addressLocality: ADDRESS.city,
+        addressRegion: ADDRESS.region,
+        addressCountry: ADDRESS.country,
+      },
+      hasMap: ADDRESS.mapUrl,
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: PHONE_INTL,
+        email: EMAIL,
+        contactType: "customer service",
+        areaServed: "NP",
+        availableLanguage: ["en", "ne"],
+      },
+      currenciesAccepted: "NPR",
+      paymentAccepted: "Cash",
+      areaServed: { "@type": "Country", name: "Nepal" },
+      sameAs: SOCIALS.map((s) => s.href),
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      publisher: { "@id": `${SITE_URL}/#store` },
+      inLanguage: "en-NP",
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/search?q={search_term_string}` },
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
 };
 
 export default function RootLayout({ children }) {
+  // Open connections early to where the images and data come from
+  preconnect("https://cdn.dgtech.com.np", { crossOrigin: "anonymous" });
+  if (process.env.NEXT_PUBLIC_BACKEND_URL) preconnect(process.env.NEXT_PUBLIC_BACKEND_URL, { crossOrigin: "anonymous" });
+
   return (
-    <html lang="en" className={`${sora.variable} ${merriweather.variable} ${outfit.variable}`}>
+    <html lang="en" className={`${sora.variable} ${outfit.variable}`}>
       <body className="bg-background min-h-screen antialiased font-sora">
         <Suspense fallback={null}>
           <ProgressBar />
         </Suspense>
-        {/* Store JSON-LD for SEO (SSR) */}
-        {(() => {
-          const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://example.com";
-          const phone = process.env.NEXT_PUBLIC_STORE_PHONE || undefined;
-          const email = process.env.NEXT_PUBLIC_STORE_EMAIL || undefined;
-          const logo = `${siteUrl}/images/digi.jpg`;
-          const storeJsonLd = {
-            "@context": "https://schema.org",
-            "@type": "Store",
-            name: "Digitech Enterprises",
-            url: siteUrl,
-            image: logo,
-            logo,
-            telephone: phone,
-            email: email,
-            address: {
-              "@type": "PostalAddress",
-              addressCountry: "NP",
-              addressLocality: "Kathmandu",
-              addressRegion: "Bagmati",
-              streetAddress: "",
-              postalCode: "44600"
-            },
-            geo: {
-              "@type": "GeoCoordinates",
-              latitude: 27.7172,
-              longitude: 85.3240
-            },
-            contactPoint: phone
-              ? [
-                {
-                  "@type": "ContactPoint",
-                  telephone: phone,
-                  contactType: "customer service",
-                  areaServed: "NP",
-                  availableLanguage: ["en", "ne"],
-                },
-              ]
-              : undefined,
-            currenciesAccepted: "NPR",
-            paymentAccepted: "Cash, Card, EMI",
-            areaServed: ["Kathmandu", "Pokhara", "Nepal"],
-            sameAs: []
-          };
-          const websiteJsonLd = {
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: "Digitech Enterprises",
-            url: siteUrl,
-            potentialAction: {
-              "@type": "SearchAction",
-              target: `${siteUrl}/search?q={search_term_string}`,
-              "query-input": "required name=search_term_string"
-            }
-          };
-          return (
-            <script
-              type="application/ld+json"
-              // SSR inline JSON-LD
-              dangerouslySetInnerHTML={{ __html: JSON.stringify([storeJsonLd, websiteJsonLd]) }}
-            />
-          );
-        })()}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteLd).replace(/</g, "\\u003c") }} />
         <Providers>
           <CartInitializer />
           <VisitCounter />
+          <Analytics />
           {children}
         </Providers>
       </body>

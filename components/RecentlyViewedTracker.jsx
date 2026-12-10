@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRecentlyViewed } from '@/hooks/useRecentlyViewed';
+import { track, gaItem } from '@/lib/analytics';
 
 /**
  * Invisible component that tracks product views in localStorage
@@ -9,7 +10,6 @@ import { useRecentlyViewed } from '@/hooks/useRecentlyViewed';
  */
 export default function RecentlyViewedTracker({ product }) {
   const { addProduct } = useRecentlyViewed();
-  console.log('RecentlyViewedTracker mounted for product:', product);
 
   useEffect(() => {
     if (product && product.product_id) {
@@ -19,10 +19,12 @@ export default function RecentlyViewedTracker({ product }) {
         product_name: product.name,
         price: product.price,
         discounted_price: product.discounted_price,
-        main_image: product.images[0].image,
+        main_image: product.images?.[0]?.image,
         category: product.category,
         brand: product.brand,
       });
+      const item = gaItem(product);
+      track('view_item', { currency: 'NPR', value: item.price, items: [item] });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.product_id]);

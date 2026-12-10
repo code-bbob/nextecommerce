@@ -16,7 +16,7 @@ import customFetch from "@/utils/customFetch";
 import publicFetch from "@/utils/publicFetch";
 import { getCDNImageUrl } from "@/utils/imageUtils";
 import { toSlug } from "@/utils/slugify";
-import { SiInstagram, SiFacebook, SiTiktok } from "react-icons/si";
+import { STORES, SOCIALS } from "@/components/home/contact";
 
 const NAV_CATEGORIES = [
   "laptop",
@@ -348,15 +348,8 @@ export default function BlackNavBar({ color = "black" }) {
     setShowSuggestions(false);
   };
 
-  const storeLinks = [
-    { label: "Kathmandu", href: "https://maps.google.com/?q=Digitech+Enterprises+Kathmandu+Nepal" },
-    { label: "Pokhara", href: "https://maps.google.com/?q=Digitech+Enterprises+Pokhara+Nepal" },
-  ];
-  const socials = [
-    { label: "Instagram", href: "https://www.instagram.com/digitech_nepal", Icon: SiInstagram },
-    { label: "Facebook", href: "https://www.facebook.com/digitech.nepal", Icon: SiFacebook },
-    { label: "TikTok", href: "https://www.tiktok.com/@digitech_nepal", Icon: SiTiktok },
-  ];
+  const storeLinks = STORES;
+  const socials = SOCIALS.filter((s) => s.primary);
 
   return (
     <>

@@ -10,8 +10,9 @@ export const revalidate = 3600;
 export async function generateMetadata() {
   return {
     title: 'Deals of the Day | Best Tech Offers in Nepal | Digitech',
-    description: 'Discover amazing daily deals on laptops, smartphones & accessories in Nepal. Limited time offers, huge discounts. EMI available. Shop now at Digitech Enterprises!',
+    description: 'Discover amazing daily deals on laptops, smartphones & accessories in Nepal. Limited time offers, huge discounts, official warranty and cash on delivery across Nepal.',
     keywords: 'laptop deals Nepal, smartphone offers Nepal, tech discounts Nepal, best prices laptops Nepal',
+    alternates: { canonical: '/deals' },
   };
 }
 

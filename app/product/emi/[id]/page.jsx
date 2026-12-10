@@ -7,7 +7,11 @@ import { notFound } from "next/navigation";
 import BlackNavBar from "@/components/blackNavbar";
 
 
+// EMI is switched off for now. Set NEXT_PUBLIC_EMI_ENABLED=true to bring this page back.
+export const metadata = { robots: { index: false, follow: false } };
+
 export default async function ProductPage({ params }) {
+  if (process.env.NEXT_PUBLIC_EMI_ENABLED !== "true") notFound();
   const { id } = await params;
   const backendUrl = `${process.env.NEXT_PUBLIC_BACKEND_URL}shop/api/${id}/`;
   let product = {};

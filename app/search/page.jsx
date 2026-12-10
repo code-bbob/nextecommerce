@@ -18,15 +18,17 @@ export async function generateMetadata({ searchParams }) {
   if (query) {
     return {
       title: `Search Results for "${query}" | Digitech Enterprises`,
-      description: `Find ${query} at Nepal's leading tech store. Browse laptops, smartphones & accessories. EMI available, official warranties, fast delivery.`,
+      description: `Find ${query} at Nepal's leading tech store. Browse laptops, smartphones & accessories with official warranty and cash on delivery.`,
       keywords: `${query} Nepal, buy ${query} Nepal, ${query} price Nepal`,
+      robots: { index: false, follow: true },
     };
   }
   
   return {
     title: 'Search Products | Digitech Enterprises Nepal',
-    description: 'Search for laptops, smartphones, and tech accessories in Nepal. Best prices, EMI available, official warranties.',
+    description: 'Search for laptops, smartphones, and tech accessories in Nepal. Best prices, official warranty, cash on delivery.',
     keywords: 'search products Nepal, find laptops Nepal, tech search Nepal',
+    robots: { index: false, follow: true },
   };
 }
 
