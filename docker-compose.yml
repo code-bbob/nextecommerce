@@ -1,0 +1,23 @@
+services:
+  digitech-frontend:
+    container_name: digitech-frontend
+    build:
+      context: .
+      args:
+        # The trailing slash is required
+        NEXT_PUBLIC_BACKEND_URL: https://ecommerce.dgtech.com.np/
+        NEXT_PUBLIC_SITE_URL: https://dgtech.com.np
+    restart: unless-stopped
+    environment:
+      VIRTUAL_HOST: dgtech.com.np,www.dgtech.com.np
+      VIRTUAL_PORT: 3000
+      LETSENCRYPT_HOST: dgtech.com.np,www.dgtech.com.np
+    # Not published on the host: nginx-proxy reaches it over web_gateway
+    expose:
+      - "3000"
+    networks:
+      - web_gateway
+
+networks:
+  web_gateway:
+    external: true

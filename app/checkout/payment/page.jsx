@@ -65,8 +65,8 @@ export default function PaymentPage() {
   const cartItems = useSelector((state) => state.cart.items);
   const isLoggedIn = useSelector((state) => state.access?.isAuthenticated);
 
-  const { subtotal, shippingCost, discount, email, shippingAddress, shippingMethod, phone, couponCode } = checkout;
-  const total = subtotal + shippingCost - discount;
+  const { subtotal, shippingCost, discount, bundleDiscount = 0, email, shippingAddress, shippingMethod, phone, couponCode } = checkout;
+  const total = Math.max(0, subtotal + shippingCost - discount - bundleDiscount);
 
   // Keep the charge in step with the address if it changed after the delivery step
   const zoneCost = zoneFor(shippingAddress.city, shippingAddress.municipality).cost;
@@ -450,6 +450,9 @@ export default function PaymentPage() {
             <dl className="m-0 mt-6 flex flex-col gap-2.5 text-dt-sm">
               <div className="flex justify-between gap-4"><dt className="text-dt-ink2">Subtotal</dt><dd className="m-0 tabular-nums">Rs {fmt(subtotal)}</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-dt-ink2">Delivery</dt><dd className="m-0 tabular-nums">Rs {fmt(shippingCost)}</dd></div>
+              {bundleDiscount > 0 && (
+                <div className="flex justify-between gap-4"><dt className="text-dt-ink2">Bundle saving</dt><dd className="m-0 font-semibold tabular-nums">−Rs {fmt(bundleDiscount)}</dd></div>
+              )}
               {discount > 0 && (
                 <div className="flex justify-between gap-4"><dt className="text-dt-ink2">Discount</dt><dd className="m-0 font-semibold tabular-nums">−Rs {fmt(discount)}</dd></div>
               )}

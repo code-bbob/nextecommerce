@@ -260,6 +260,12 @@ function ItemsCard({ order }) {
         <dd className="m-0 text-right tabular-nums">{money(p.subtotal)}</dd>
         <dt className="text-dt-muted">Delivery{order.shipping_method ? ` (${order.shipping_method})` : ""}</dt>
         <dd className="m-0 text-right tabular-nums">{money(p.shipping)}</dd>
+        {p.bundle_discount > 0 && (
+          <>
+            <dt className="text-dt-muted">Bundle saving</dt>
+            <dd className="m-0 text-right tabular-nums">−{money(p.bundle_discount)}</dd>
+          </>
+        )}
         {p.discount > 0 && (
           <>
             <dt className="text-dt-muted">Discount{p.coupon ? ` · ${p.coupon}` : ""}</dt>

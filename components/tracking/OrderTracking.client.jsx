@@ -207,6 +207,7 @@ export default function OrderTracking({ orderId }) {
               <dl className="m-0 flex flex-col gap-2.5 text-dt-sm">
                 <Line label="Subtotal" value={fmtMoney(payment.subtotal)} />
                 <Line label="Delivery" value={fmtMoney(payment.shipping)} />
+                {payment.bundle_discount > 0 && <Line label="Bundle saving" value={`−${fmtMoney(payment.bundle_discount)}`} strong />}
                 {payment.discount > 0 && <Line label="Discount" value={`−${fmtMoney(payment.discount)}`} strong />}
                 <div className="flex justify-between items-baseline gap-4 mt-1 pt-3 border-t border-dt-rule">
                   <dt className="font-semibold">{cod && !delivered && !stopped ? "To pay on delivery" : "Total"}</dt>

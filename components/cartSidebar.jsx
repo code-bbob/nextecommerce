@@ -16,6 +16,7 @@ import { fetchCartFromServer } from "@/redux/cartSlice";
 import { getCDNImageUrl } from "@/utils/imageUtils";
 import publicFetch from "@/utils/publicFetch";
 import useAddToCart from "@/components/home/useAddToCart";
+import useBundleSaving from "@/hooks/useBundleSaving";
 
 export default function CartSidebar({ isOpen, onClose }) {
   const dispatch = useDispatch();
@@ -27,6 +28,8 @@ export default function CartSidebar({ isOpen, onClose }) {
   const items = hydrated ? cartItems : [];
   const isLoggedIn = useSelector((state) => state.access.isAuthenticated);
   const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const bundleQuote = useBundleSaving(items);
+  const total = Math.max(0, subtotal - (bundleQuote.saving || 0));
   const sidebarRef = useRef(null);
   const router = useRouter();
 
@@ -339,13 +342,19 @@ export default function CartSidebar({ isOpen, onClose }) {
                 <dt className="text-dt-ink2">Subtotal</dt>
                 <dd className="m-0 font-medium tabular-nums">Rs {fmt(subtotal)}</dd>
               </div>
+              {bundleQuote.bundles.map((b) => (
+                <div key={b.slug} className="flex justify-between gap-4">
+                  <dt className="text-dt-ink2">{b.name}{b.sets > 1 ? ` × ${b.sets}` : ""} saving</dt>
+                  <dd className="m-0 font-semibold tabular-nums">−Rs {fmt(b.saving)}</dd>
+                </div>
+              ))}
               <div className="flex justify-between gap-4">
                 <dt className="text-dt-ink2">Shipping</dt>
                 <dd className="m-0 text-dt-muted">Calculated at checkout</dd>
               </div>
               <div className="flex justify-between items-baseline gap-4 mt-2 pt-4 border-t border-dt-rule">
                 <dt className="text-dt-md font-semibold text-dt-ink">Total</dt>
-                <dd className="m-0 font-albert font-light text-dt-index leading-none tracking-[-0.02em] tabular-nums">Rs {fmt(subtotal)}</dd>
+                <dd className="m-0 font-albert font-light text-dt-index leading-none tracking-[-0.02em] tabular-nums">Rs {fmt(total)}</dd>
               </div>
             </dl>
 

@@ -19,6 +19,7 @@ const SHOP = [
   { label: "Smartphones", href: "/smartphone" },
   { label: "Accessories", href: "/accessories" },
   { label: "Deals", href: "/deals" },
+  { label: "Bundles", href: "/bundles" },
   { label: "Custom PC", href: "/custom-pc-in-nepal" },
   { label: "All products", href: "/store" },
 ];

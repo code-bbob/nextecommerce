@@ -18,6 +18,7 @@ const initialState = {
   shippingMethod: "standard",  // Updated default method
   subtotal: 0,
   discount: 0,
+  bundleDiscount: 0,  // bundle savings the server quoted for this cart
   shippingCost: 0,
   paymentMethod: "",
   paymentAmount: 0,  // Changed from empty string to 0
@@ -45,6 +46,9 @@ const checkoutSlice = createSlice({
     },
     updateDiscount(state, action) {
       state.discount = action.payload;
+    },
+    updateBundleDiscount(state, action) {
+      state.bundleDiscount = action.payload;
     },
     updateMunicipality(state, action) {
       state.shippingAddress.municipality = action.payload;
@@ -88,6 +92,7 @@ const checkoutSlice = createSlice({
       state.shippingMethod = initialState.shippingMethod;
       state.subtotal = 0;
       state.discount = 0;
+      state.bundleDiscount = 0;
       state.shippingCost = 0;
       state.paymentMethod = "";
       state.paymentAmount = 0;
@@ -96,5 +101,5 @@ const checkoutSlice = createSlice({
   }
 });
 
-export const { updateFirstName, updateLastName, updatePaymentAmount, updatePaymentMethod, updateMunicipality, updateEmail, updatePhone, updateNewsOptIn, updateShippingAddress, updateShippingMethod, updateShippingCost, updateCheckoutData, updateDiscount, updateSubtotal, resetCheckout, updateCouponCode } = checkoutSlice.actions;
+export const { updateFirstName, updateLastName, updatePaymentAmount, updatePaymentMethod, updateMunicipality, updateEmail, updatePhone, updateNewsOptIn, updateShippingAddress, updateShippingMethod, updateShippingCost, updateCheckoutData, updateDiscount, updateBundleDiscount, updateSubtotal, resetCheckout, updateCouponCode } = checkoutSlice.actions;
 export default checkoutSlice.reducer;

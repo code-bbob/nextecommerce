@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { Home, Package, ShoppingCart, LogOut, Menu, X, Store, PackageSearch } from 'lucide-react';
+import { Home, Package, ShoppingCart, LogOut, Menu, X, Store, PackageSearch, Boxes } from 'lucide-react';
 import { useAdminLayout } from '@/context/AdminLayoutContext';
 import { useLogout } from '@/components/admin/useLogout';
 import { cx } from '@/components/home/tw';
@@ -30,6 +30,7 @@ export function AdminSidebar({ activeMenu }) {
         { id: 'dashboard', label: 'Home', href: '/admin', icon: Home },
         { id: 'orders', label: 'Orders', href: '/admin/orders', icon: ShoppingCart, badge: newOrders },
         { id: 'products', label: 'Products', href: '/admin/products', icon: Package },
+        { id: 'bundles', label: 'Bundles', href: '/admin/bundles', icon: Boxes },
       ],
     },
     {

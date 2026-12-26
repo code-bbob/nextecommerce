@@ -8,8 +8,10 @@ import {
   updatePaymentAmount,
   updateSubtotal,
   updateDiscount,
+  updateBundleDiscount,
   updateCouponCode,
 } from "@/redux/checkoutSlice";
+import useBundleSaving from "@/hooks/useBundleSaving";
 import { getCDNImageUrl } from "@/utils/imageUtils";
 import { cx } from "@/components/home/tw";
 
@@ -115,15 +117,20 @@ export function OrderSummary() {
     0
   );
 
+  // Bundle savings, as the server will give them for this cart
+  const bundleQuote = useBundleSaving(cartItems);
+  const bundleSaving = bundleQuote.saving || 0;
+
   // Compute total amount.
-  const total = computedSubtotal + shippingCost - reduxDiscount;
+  const total = Math.max(0, computedSubtotal + shippingCost - reduxDiscount - bundleSaving);
 
   // Update Redux subtotal and payment amount when cart items change.
   useEffect(() => {
     if (!hydrated) return;
     dispatch(updateSubtotal(computedSubtotal));
+    dispatch(updateBundleDiscount(bundleSaving));
     dispatch(updatePaymentAmount(total));
-  }, [hydrated, computedSubtotal, total, dispatch]);
+  }, [hydrated, computedSubtotal, bundleSaving, total, dispatch]);
 
   const [isExpanded, setIsExpanded] = useState(false);
   const count = cartItems.reduce((n, item) => n + (Number(item.quantity) || 0), 0);
@@ -164,6 +171,12 @@ export function OrderSummary() {
         <dt className="text-dt-ink2">Shipping</dt>
         <dd className="m-0 tabular-nums">{shippingCost ? `Rs ${fmt(shippingCost)}` : "Next step"}</dd>
       </div>
+      {bundleQuote.bundles.map((b) => (
+        <div key={b.slug} className="flex justify-between gap-4">
+          <dt className="text-dt-ink2">{b.name}{b.sets > 1 ? ` × ${b.sets}` : ""} saving</dt>
+          <dd className="m-0 font-semibold tabular-nums">−Rs {fmt(b.saving)}</dd>
+        </div>
+      ))}
       {reduxDiscount > 0 && (
         <div className="flex justify-between gap-4">
           <dt className="text-dt-ink2">Discount</dt>

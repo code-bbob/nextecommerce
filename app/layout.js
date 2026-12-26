@@ -5,25 +5,25 @@ import CartInitializer from "@/utils/cartInitializer";
 import ProgressBar from "@/components/ProgressBar";
 import VisitCounter from "@/components/VisitCounter";
 import Analytics from "@/components/Analytics";
-import { Sora, Outfit } from "next/font/google";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import { preconnect } from "react-dom";
 import { SOCIALS } from "@/components/home/contact";
 import { ADDRESS, EMAIL, PHONE_INTL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // Body font for the pages not yet on the redesign
-const sora = Sora({
-  subsets: ["latin"],
+const sora = localFont({
+  src: "./fonts/sora-400-700.woff2",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
   variable: "--font-sora",
 });
 
 // Heading font (globals.css applies it to h1–h6)
-const outfit = Outfit({
-  subsets: ["latin"],
+const outfit = localFont({
+  src: "./fonts/outfit-400-700.woff2",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
   variable: "--font-outfit",
 });
 

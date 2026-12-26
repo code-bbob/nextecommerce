@@ -15,6 +15,7 @@ export default function AdminLayout({ children }) {
     if (pathname === '/admin') return 'dashboard';
     if (pathname.startsWith('/admin/products')) return 'products';
     if (pathname.startsWith('/admin/orders')) return 'orders';
+    if (pathname.startsWith('/admin/bundles')) return 'bundles';
     return 'dashboard';
   };
 

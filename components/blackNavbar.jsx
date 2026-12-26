@@ -7,7 +7,7 @@ import Image from "next/image";
 import {
   Search, ShoppingBag, ShoppingCart, X, Menu, User, ChevronRight, ChevronDown, MapPin,
   Laptop, Smartphone, Keyboard, Headphones, Monitor, Watch, Cable, Gamepad2, Printer, ShieldCheck, Cpu,
-  ArrowRight, Tag, Store, Newspaper,
+  ArrowRight, Tag, Store, Newspaper, Package, Gavel,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import CartSidebar from "@/components/cartSidebar";
@@ -574,6 +574,8 @@ export default function BlackNavBar({ color = "black" }) {
             <nav aria-label="Main" className="flex items-center gap-1 ml-auto pr-5 border-r border-dt-rule max-[1024px]:hidden">
               <Link href="/store" className={cx(textLink, "max-[1280px]:[&_svg]:hidden")}><Store size={18} aria-hidden="true" />Store</Link>
               <Link href="/deals" className={cx(textLink, "max-[1280px]:[&_svg]:hidden")}><Tag size={18} aria-hidden="true" />Deals</Link>
+              <Link href="/auction" className={cx(textLink, "max-[1280px]:[&_svg]:hidden")}><Gavel size={18} aria-hidden="true" />Auction</Link>
+              <Link href="/bundles" className={cx(textLink, "max-[1280px]:[&_svg]:hidden")}><Package size={18} aria-hidden="true" />Bundles</Link>
               <Link href="/blog" className={cx(textLink, "max-[1280px]:[&_svg]:hidden")}><Newspaper size={18} aria-hidden="true" />Blogs</Link>
             </nav>
 
@@ -643,6 +645,8 @@ export default function BlackNavBar({ color = "black" }) {
                   {[
                     { href: "/store", label: "Store" },
                     { href: "/deals", label: "Deals" },
+                    { href: "/auction", label: "Auction" },
+                    { href: "/bundles", label: "Bundles" },
                     { href: "/blog", label: "Blogs" },
                     { href: "/laptop", label: "Laptops" },
                     { href: "/smartphone", label: "Smartphones" },

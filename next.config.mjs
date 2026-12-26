@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    // Self-contained server for the Docker image
+    output: "standalone",
     images: {
       // Disable Vercel's paid Image Optimization - use DigitalOcean CDN instead for free
       unoptimized: true,
