@@ -26,6 +26,7 @@ const STOCK = [
 const BADGES = [
   ['deal', 'On sale'],
   ['featured', 'Featured'],
+  ['hidden', 'Hidden'],
 ];
 
 export default function AdminProductsPage() {

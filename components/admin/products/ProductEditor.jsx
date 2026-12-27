@@ -23,6 +23,7 @@ const VISIBILITY = [
   ['featured', 'Featured', 'Shown in featured sections on the home page'],
   ['best_seller', 'Best seller', 'Shown in best-seller sections'],
   ['trending', 'Trending', 'Shown in trending sections'],
+  ['hidden', 'Hidden', 'Kept here, but not shown, searchable or orderable in the shop'],
 ];
 
 let seq = 0;
@@ -56,6 +57,7 @@ function fromProduct(p) {
     featured: Boolean(p?.featured),
     best_seller: Boolean(p?.best_seller),
     trending: Boolean(p?.trending),
+    hidden: Boolean(p?.hidden),
     description: p?.description || '',
     meta_description: p?.meta_description || '',
     specs: (p?.specs || []).map((s) => ({ key: newKey(), ...s })),
